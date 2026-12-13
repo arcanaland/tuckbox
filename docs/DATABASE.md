@@ -369,4 +369,4 @@ date = 2026-12-12
 reason = "same GTIN, duplicate submission"
 ```
 
-Both `example-tarot` and `the-example-tarot`  now point to the first record.
+Both `example-tarot` and `the-example-tarot` now point to the first record.

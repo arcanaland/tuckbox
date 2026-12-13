@@ -8,6 +8,14 @@ Related projects:
 - [Deck Gallery](https://decks.arcana.land): The web page showcasing this database.
 - [cardstock](https://github.com/arcanaland/cardstock): Tools to work with this database.
 
+## Usage
+
+How to add a new tarot deck:
+
+```bash
+tuckbox new "My Tarot Deck"
+```
+
 ## Notice to Rights Holders
 
 Note that this database contains only metadata and no artwork.
