@@ -11,7 +11,7 @@ artist = "Frieda Harris"
 creator = "Aleister Crowley"
 publisher = "AGM-Urania"
 packager = "Adam Fidel <adam@arcana.land>"
-published_date = "2023"
+published_date = "2023-12-01"
 
 license = "CC0-1.0"  # covers the palettes
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"  # covers the artwork
@@ -24,14 +24,13 @@ artwork_language = ["en"]
 aspect_ratio = 0.6786
 card_size_mm = [95.0, 140.0]
 
-# No buy link: §8.7 says one SHOULD point at the rights holder, and their product page
-# hasn't been verified.
-
-# No [deck.origin]: this package holds no images, and the painting itself has no term in
-# §4.1.7's guidance table.
+links = [
+    { rel = "buy", url = "https://www.tarotworld.com/product/aleister-crowley-thoth-tarot-deluxe-edition-english-gb/" },
+]
 
 [deck.product_ids]
 gtin = "04250375110132"
+publisher_sku = "10042973"
 
 [deck.content_rating."oars-1.1"]
 artwork_complete = false
@@ -125,6 +124,5 @@ king = { name = "Knight" }
 "minor_arcana.pentacles.queen" = { name = "Queen of Disks" }
 "minor_arcana.pentacles.king" = { name = "Knight of Disks" }
 
-# tuckbox's own fields, in §9.2's [app] table until DECK.md has a home for them.
 [app."land.arcana.decks"]
-swatch_source = "packager-owned-copy"  # the packager's own copy, scanned
+swatch_source = "packager-owned-copy"
