@@ -40,10 +40,6 @@ build *uuids:
 surrogate package uuid:
     uv run --frozen tuckbox surrogate "{{package}}" {{uuid}}
 
-# Export records to build/export/ for the deck-page workbench
-export *uuids:
-    uv run --frozen tuckbox export {{uuids}}
-
 # REUSE compliance of every file in the repo
 lint-reuse:
     uvx reuse lint
