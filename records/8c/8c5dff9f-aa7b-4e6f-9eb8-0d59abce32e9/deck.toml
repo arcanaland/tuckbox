@@ -1,24 +1,29 @@
 [deck]
-identifier = "land.arcana.decks/deck/8c5dff9f-aa7b-4e6f-9eb8-0d59abce32e9"
-related = [
-    { rel = "surrogate_for", target = "land.arcana/deck/rider-waite-smith" },
-    { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
-]
 schema_version = "2.0"
 name = "Rider-Waite-Smith Tarot"
+identifier = "land.arcana.decks/deck/8c5dff9f-aa7b-4e6f-9eb8-0d59abce32e9"
+description = "The classic Rider-Waite-Smith tarot deck, first published in 1909 and illustrated by Pamela Colman Smith under the direction of Arthur Edward Waite."
+
 creator = "A. E. Waite"
 artist = "Pamela Colman Smith"
 publisher = "William Rider & Son"
 published_date = "1909-12"
-license = "CC0-1.0"  # covers the palettes; rights_status covers the artwork (DECK.md §8)
-rights_status = "https://creativecommons.org/publicdomain/mark/1.0/"
+
+related = [
+    { rel = "surrogate_for", target = "land.arcana/deck/rider-waite-smith" },
+    { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+]
+
+license = "CC0-1.0"  # covers the palettes
+rights_status = "https://creativecommons.org/publicdomain/mark/1.0/"  # covers the artwork
 copyright = "Artwork © 1909 Pamela Colman Smith (copyright expired)"
 attribution = "Original artwork by Pamela Colman Smith (1909). Digital restoration by anonymous user on Anna's Archive."
 redistribution = "full"
 derivation = "full"
-description = "The classic Rider-Waite-Smith tarot deck, first published in 1909 and illustrated by Pamela Colman Smith under the direction of Arthur Edward Waite."
+
 artwork_language = ["en"]
 links = [{ rel = "buy", url = "https://www.usgamesinc.com/rider-waite-tarot-card-deck.html" }]
+
 pips = "scenic"
 aspect_ratio = 0.569
 tags = ["golden-dawn", "reference", "beginner-friendly"]
@@ -31,6 +36,5 @@ sex_nudity = "mild"
 violence_fantasy = "mild"
 violence_bloodshed = "mild"
 
-# tuckbox's own fields, in §9.2's [app] table until DECK.md has a home for them.
 [app."land.arcana.decks"]
-swatch_source = "open-package"  # extracted from the surrogate_for package's own images
+swatch_source = "open-package"
