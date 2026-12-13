@@ -1,7 +1,7 @@
 [project]
 name = "tuckbox"
 version = "0"
-description = "The Arcana Land deck catalogue's records, and the tools that check and build them"
+description = "The Arcana Land tarot deck database"
 requires-python = ">=3.12"
 dependencies = [
     "arcana-tarot==0.5.2",
@@ -34,7 +34,6 @@ all = "error"
 
 [tool.rumdl]
 flavor = "gfm"
-# Paragraphs are one line each; diffs and editors wrap them.
 disable = ["MD013"]
 
 [tool.rumdl.MD060]
@@ -46,7 +45,7 @@ root_packages = ["tuckbox"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Each part imports only the parts below it, so it tests without the ones above"
+name = "Each part imports only the parts below it"
 type = "layers"
 containers = ["tuckbox"]
 exhaustive = true
@@ -71,7 +70,7 @@ protected_modules = ["cyclopts"]
 allowed_importers = ["tuckbox.cli"]
 
 [[tool.importlinter.contracts]]
-name = "The record checks need nothing but the standard library"
+name = "The record checks only need standard lib"
 type = "forbidden"
 source_modules = ["tuckbox.check", "tuckbox.records"]
 forbidden_modules = ["arcana_tarot", "numpy", "PIL", "cyclopts"]
