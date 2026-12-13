@@ -1,0 +1,15 @@
+# A record that passes every check: tools/tests/test_check.py mutates copies of it.
+[deck]
+schema_version = "2.0"
+name = "The Example Tarot"
+identifier = "land.arcana.decks/deck/11111111-1111-4111-8111-111111111111"
+license = "CC0-1.0"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+
+[deck.product_ids]
+isbn = "9780000000002"
+
+[app."land.arcana.decks"]
+swatch_source = "packager-owned-copy"

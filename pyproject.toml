@@ -1,0 +1,47 @@
+[project]
+name = "tuckbox"
+version = "0"
+description = "The Arcana Land deck catalogue's records and the tools that check and build them"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+default-groups = ["dev", "surrogate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tools"]
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+extend-select = ["E", "I", "UP", "B", "C4", "SIM", "ANN"]
+
+# The tools import each other as top-level modules, as they run (python3 -I tools/x.py).
+[tool.ty.environment]
+extra-paths = ["tools"]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.rumdl]
+flavor = "gfm"
+# Paragraphs are one line each; diffs and editors wrap them.
+disable = ["MD013"]
+
+[tool.rumdl.MD060]
+enabled = true
+style = "aligned"
+
+[dependency-groups]
+dev = [
+    "lefthook~=2.3",
+    "pytest>=8",
+    "ruff>=0.14",
+    "rumdl~=0.4.0",
+    "tombi~=1.11.4",
+    "ty~=1.3.0",
+]
+# tools/surrogate.py and tools/swatch.py: the versions the records' palettes were made with
+surrogate = ["numpy~=2.5.5", "pillow~=12.3.0"]

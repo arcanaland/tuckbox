@@ -3,12 +3,15 @@
 .claude
 agent*/
 
+lefthook-local.yml
+
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
 .venv/
 _site/
+build/
 
 WIP/
 vendor/

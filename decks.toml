@@ -1,0 +1,26 @@
+reserved = ["id", "major", "minor", "about", "submit"]
+
+[[deck]]
+name = "thoth-tarot"
+id = "cab18a41-fdb6-49d3-9481-a3a643a80d01"
+added = 2026-12-12
+
+[[deck]]
+name = "rider-waite-smith"
+id = "8c5dff9f-aa7b-4e6f-9eb8-0d59abce32e9"
+added = 2026-12-12
+
+[[deck]]
+name = "aquatic-tarot"
+id = "a66a83f2-cf27-4308-ba57-8c13890e4885"
+added = 2026-12-12
+
+[[deck]]
+name = "ascii-tarot"
+id = "bd6c1a73-1721-4930-9aed-a4750c0832c7"
+added = 2026-12-12
+
+[[deck]]
+name = "cbd-tarot-de-marseille"
+id = "2025e2c1-7b25-4d39-875f-de592825eb47"
+added = 2026-12-12

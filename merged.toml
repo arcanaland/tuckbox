@@ -1,0 +1,7 @@
+# Merged records. Append-only.
+#
+# [[merge]]
+# from = "<uuid of the duplicate>"
+# into = "<uuid of the surviving record>"
+# date = 2027-01-04
+# reason = "same GTIN, duplicate submission"

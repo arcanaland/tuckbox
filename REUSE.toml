@@ -1,0 +1,17 @@
+version = 1
+SPDX-PackageName = "arcanaland-tuckbox"
+SPDX-PackageSupplier = "Adam Fidel <adam@arcana.land>"
+SPDX-PackageDownloadLocation = "https://github.com/arcanaland/tuckbox"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Adam Fidel"
+SPDX-License-Identifier = "MIT"
+
+# The catalog
+[[annotations]]
+path = ["records/**", "decks.toml", "merged.toml"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Adam Fidel"
+SPDX-License-Identifier = "CC0-1.0"
