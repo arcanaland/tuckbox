@@ -7,8 +7,9 @@ redistribution = "none"
 published_date = "$published_date"
 publisher = "$publisher"
 
+# Replace with the artwork's copyright status, such as
 # "https://rightsstatements.org/vocab/InC/1.0/" for a deck in copyright.
-rights_status = ""
+rights_status = "https://rightsstatements.org/vocab/CNE/1.0/"
 
 # Provide a link if you can still buy this deck
 # links = [{ rel = "buy", url = "https://…" }]
@@ -16,4 +17,3 @@ rights_status = ""
 # Remove this if not a published deck
 [deck.product_ids]
 isbn = ""
-

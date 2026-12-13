@@ -1,0 +1,1 @@
+reserved = ["id", "major", "minor", "about", "submit"]

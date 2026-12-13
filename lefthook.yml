@@ -1,0 +1,11 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: fmt
+      run: just fmt
+      glob: "*.{md,py,toml}"
+      stage_fixed: true
+    - name: lint
+      run: just lint
+    - name: records
+      run: just records

@@ -137,6 +137,7 @@ Every record directory MUST contain `deck.toml` **DB204**.
 - `[deck].identifier` MUST be the deck identifier formed from the directory's UUID, `land.arcana.decks/deck/<UUID>` **DB205**.
 - `[deck].version` MUST NOT be present. The build stamps it ([§7](#7-building-informative)) **DB206**.
 - `[deck].rights_status` MUST be present. It states the rights in the artwork, which `license` doesn't cover (`DECK.md` §6.9, §8.4) **DB207**.
+- `[deck].rights_status` MUST NOT be RightsStatements.org's *Copyright Not Evaluated*, `http://rightsstatements.org/vocab/CNE/1.0/` or the same with `https`. A new record starts with it as a placeholder, and the contributor replaces it with what they found **DB212**.
 
 Other `[app]` tables MAY be present and are not validated.
 
@@ -270,6 +271,7 @@ A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tab
 | `DB209` | `rights-holder-published` without an https URL     | [§3.3](#33-applandarcanadecks)       |
 | `DB210` | `swatch_source_url` with another source            | [§3.3](#33-applandarcanadecks)       |
 | `DB211` | `open-package` without `surrogate_for`             | [§3.3](#33-applandarcanadecks)       |
+| `DB212` | `rights_status` is *Copyright Not Evaluated*       | [§3.2](#32-decktoml)                 |
 | `DB301` | A URL name isn't a segment                         | [§4](#4-deckstoml)                   |
 | `DB302` | A reserved URL name                                | [§4](#4-deckstoml)                   |
 | `DB303` | A URL name given to two records                    | [§4](#4-deckstoml)                   |

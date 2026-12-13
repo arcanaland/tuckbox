@@ -5,6 +5,7 @@
 Tuckbox is an open database for tarot decks.
 
 Related projects:
+
 - [Deck Gallery](https://decks.arcana.land): The web page showcasing this database.
 - [cardstock](https://github.com/arcanaland/cardstock): Tools to work with this database.
 
