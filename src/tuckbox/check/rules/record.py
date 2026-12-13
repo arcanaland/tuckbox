@@ -42,7 +42,7 @@ def palette_has_source(r: Record) -> Iterator[Failure]:
         return
 
     if r.app.swatch_source in (None, "none"):
-            f"surrogate file with a palette must define {APP}.swatch_source"
+        message = f"surrogate file with a palette must define {APP}.swatch_source"
         yield r.fail(PALETTE_WITHOUT_SOURCE, message)
 
 
@@ -66,7 +66,7 @@ def url_only_for_published_source(r: Record) -> Iterator[Failure]:
 
 def open_package_is_named(r: Record) -> Iterator[Failure]:
     if r.app is not None and r.app.swatch_source == "open-package" and not r.deck.surrogate_for:
-            "swatch_source = 'open-package' requires surrogate_for"
+        message = "swatch_source = 'open-package' requires surrogate_for"
         yield r.fail(OPEN_PACKAGE_UNNAMED, message)
 
 

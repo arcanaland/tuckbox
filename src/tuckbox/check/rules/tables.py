@@ -32,9 +32,7 @@ def reserved_are_segments(database: Database) -> Iterator[Failure]:
 
     for name in sorted(database.decks.reserved):
         if not SEGMENT_PATTERN.fullmatch(name):
-            message = (
-                f"reserved name {name!r} isn't a valid segment"
-            )
+            message = f"reserved name {name!r} isn't a valid segment"
             yield Failure(DECKS, RESERVED_NOT_SEGMENT, message)
 
 
@@ -55,7 +53,7 @@ def names_never_reassigned(database: Database) -> Iterator[Failure]:
 
     for i, e in database.decks.entries:
         if owner.setdefault(e.name, e.id) != e.id:
-                f"[[deck]] {i}: {e.name!r} already claimed the name {owner[e.name]}"
+            message = f"[[deck]] {i}: {e.name!r} already claimed the name {owner[e.name]}"
             yield Failure(DECKS, NAME_REASSIGNED, message)
 
 

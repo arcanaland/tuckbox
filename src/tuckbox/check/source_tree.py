@@ -1,6 +1,5 @@
-"""What's on disk: the files a commit could contain, and their TOML."""
+"""The source tree of the database on disk."""
 
-import os
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -11,17 +10,9 @@ from tuckbox.records import run_git
 
 type Toml = dict[str, Any]
 
-# Walked when the root isn't a git work tree (the tests); in a work tree, .gitignore decides.
-SKIPPED_DIRECTORIES = {
-    ".git",
-    "WIP",
-    "vendor",
-    "build",
-    ".venv",
-    "__pycache__",
-    ".pytest_cache",
-    ".ruff_cache",
-}
+
+class NotAWorkTree(Exception):
+    """The root isn't in a git work tree."""
 
 
 @dataclass(frozen=True)
@@ -31,7 +22,7 @@ class SourceTree:
 
     @classmethod
     def read(cls, root: Path) -> "SourceTree":
-        return cls(root, tuple(list_files(root)))
+        return cls(root, tuple(_list_files(root)))
 
     def __contains__(self, rel: str) -> bool:
         return rel in self.files
@@ -40,23 +31,16 @@ class SourceTree:
         return (f for f in self.files if f.startswith(prefix))
 
     def load(self, rel: str) -> Toml:
-        """Parse a TOML file under the root.
-
-        Raises FileNotFoundError, tomllib.TOMLDecodeError or UnicodeDecodeError.
-        """
+        """Parse a TOML file"""
         with open(self.root / rel, "rb") as f:
             return tomllib.load(f)
 
 
-def list_files(root: Path) -> list[str]:
-    """Every file a commit could contain: tracked plus untracked-but-not-ignored."""
+def _list_files(root: Path) -> list[str]:
+    """Every file a commit could contain"""
     ls_files = run_git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
-    if ls_files.returncode == 0:
-        # A file deleted from the work tree but still in the index isn't there to check.
-        return sorted(p for p in ls_files.stdout.split("\0") if p and (root / p).exists())
-    found: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIPPED_DIRECTORIES]
-        rel = Path(dirpath).relative_to(root)
-        found += [(rel / f).as_posix() for f in filenames]
-    return sorted(found)
+
+    if ls_files.returncode != 0:
+        raise NotAWorkTree(f"{root}: {ls_files.stderr.strip()}")
+
+    return sorted(p for p in ls_files.stdout.split("\0") if p and (root / p).exists())
