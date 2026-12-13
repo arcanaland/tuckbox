@@ -1,0 +1,130 @@
+[deck]
+schema_version = "2.0"
+name = "Thoth Tarot"
+identifier = "land.arcana.decks/deck/cab18a41-fdb6-49d3-9481-a3a643a80d01"
+
+related = [
+    { rel = "pattern", target = "land.arcana/pattern/thoth" },
+]
+
+artist = "Frieda Harris"
+creator = "Aleister Crowley"
+publisher = "AGM-Urania"
+packager = "Adam Fidel <adam@arcana.land>"
+published_date = "2023"
+
+license = "CC0-1.0"  # covers the palettes
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"  # covers the artwork
+copyright = "© 1944, 2023 Ordo Templi Orientis, University of London and AGM-Urania"
+attribution = "Original artwork by Lady Frieda Harris"
+redistribution = "none"
+derivation = "surrogate"
+
+artwork_language = ["en"]
+aspect_ratio = 0.6786
+card_size_mm = [95.0, 140.0]
+
+# No buy link: §8.7 says one SHOULD point at the rights holder, and their product page
+# hasn't been verified.
+
+# No [deck.origin]: this package holds no images, and the painting itself has no term in
+# §4.1.7's guidance table.
+
+[deck.product_ids]
+gtin = "04250375110132"
+
+[deck.content_rating."oars-1.1"]
+artwork_complete = false
+sex_nudity = "moderate"
+sex_themes = "moderate"
+violence_fantasy = "mild"
+
+[card_backs.designs.default]
+reversible = false
+
+# Holistic Tarot, Wen (pg 668): Princess, Prince, Queen and Knight = Page, Knight, Queen and King
+[suits]
+wands = { name = "Wands" }
+cups = { name = "Cups" }
+swords = { name = "Swords" }
+pentacles = { name = "Disks" }
+
+[ranks]
+page = { name = "Princess" }
+knight = { name = "Prince" }
+queen = { name = "Queen" }
+king = { name = "Knight" }
+
+[cards]
+"major_arcana.01" = { name = "The Magus" }
+"major_arcana.06" = { name = "The Lovers", content_rating = { "oars-1.1" = { sex_nudity = "mild" } } }
+"major_arcana.08" = { name = "Adjustment" }
+"major_arcana.10" = { name = "Fortune" }
+"major_arcana.11" = { name = "Lust" }
+"major_arcana.14" = { name = "Art" }
+"major_arcana.20" = { name = "The Æon" }
+"major_arcana.21" = { name = "The Universe" }
+
+"minor_arcana.wands.ace" = { name = "Ace of Wands", number = "1" }
+"minor_arcana.wands.two" = { name = "Dominion", number = "2" }
+"minor_arcana.wands.three" = { name = "Virtue", number = "3" }
+"minor_arcana.wands.four" = { name = "Completion", number = "4" }
+"minor_arcana.wands.five" = { name = "Strife", number = "5" }
+"minor_arcana.wands.six" = { name = "Victory", number = "6" }
+"minor_arcana.wands.seven" = { name = "Valour", number = "7" }
+"minor_arcana.wands.eight" = { name = "Swiftness", number = "8" }
+"minor_arcana.wands.nine" = { name = "Strength", number = "9" }
+"minor_arcana.wands.ten" = { name = "Oppression", number = "10" }
+"minor_arcana.wands.page" = { name = "Princess of Wands" }
+"minor_arcana.wands.knight" = { name = "Prince of Wands" }
+"minor_arcana.wands.queen" = { name = "Queen of Wands" }
+"minor_arcana.wands.king" = { name = "Knight of Wands" }
+
+"minor_arcana.cups.ace" = { name = "Ace of Cups", number = "1" }
+"minor_arcana.cups.two" = { name = "Love", number = "2" }
+"minor_arcana.cups.three" = { name = "Abundance", number = "3" }
+"minor_arcana.cups.four" = { name = "Luxury", number = "4" }
+"minor_arcana.cups.five" = { name = "Disappointment", number = "5" }
+"minor_arcana.cups.six" = { name = "Pleasure", number = "6" }
+"minor_arcana.cups.seven" = { name = "Debauch", number = "7" }
+"minor_arcana.cups.eight" = { name = "Indolence", number = "8" }
+"minor_arcana.cups.nine" = { name = "Happiness", number = "9" }
+"minor_arcana.cups.ten" = { name = "Satiety", number = "10" }
+"minor_arcana.cups.page" = { name = "Princess of Cups" }
+"minor_arcana.cups.knight" = { name = "Prince of Cups" }
+"minor_arcana.cups.queen" = { name = "Queen of Cups" }
+"minor_arcana.cups.king" = { name = "Knight of Cups" }
+
+"minor_arcana.swords.ace" = { name = "Ace of Swords", number = "1" }
+"minor_arcana.swords.two" = { name = "Peace", number = "2" }
+"minor_arcana.swords.three" = { name = "Sorrow", number = "3" }
+"minor_arcana.swords.four" = { name = "Truce", number = "4" }
+"minor_arcana.swords.five" = { name = "Defeat", number = "5" }
+"minor_arcana.swords.six" = { name = "Science", number = "6" }
+"minor_arcana.swords.seven" = { name = "Futility", number = "7" }
+"minor_arcana.swords.eight" = { name = "Interference", number = "8" }
+"minor_arcana.swords.nine" = { name = "Cruelty", number = "9" }
+"minor_arcana.swords.ten" = { name = "Ruin", number = "10" }
+"minor_arcana.swords.page" = { name = "Princess of Swords" }
+"minor_arcana.swords.knight" = { name = "Prince of Swords" }
+"minor_arcana.swords.queen" = { name = "Queen of Swords" }
+"minor_arcana.swords.king" = { name = "Knight of Swords" }
+
+"minor_arcana.pentacles.ace" = { name = "Ace of Disks", number = "1" }
+"minor_arcana.pentacles.two" = { name = "Change", number = "2" }
+"minor_arcana.pentacles.three" = { name = "Works", number = "3" }
+"minor_arcana.pentacles.four" = { name = "Power", number = "4" }
+"minor_arcana.pentacles.five" = { name = "Worry", number = "5" }
+"minor_arcana.pentacles.six" = { name = "Success", number = "6" }
+"minor_arcana.pentacles.seven" = { name = "Failure", number = "7" }
+"minor_arcana.pentacles.eight" = { name = "Prudence", number = "8" }
+"minor_arcana.pentacles.nine" = { name = "Gain", number = "9" }
+"minor_arcana.pentacles.ten" = { name = "Wealth", number = "10" }
+"minor_arcana.pentacles.page" = { name = "Princess of Disks" }
+"minor_arcana.pentacles.knight" = { name = "Prince of Disks" }
+"minor_arcana.pentacles.queen" = { name = "Queen of Disks" }
+"minor_arcana.pentacles.king" = { name = "Knight of Disks" }
+
+# tuckbox's own fields, in §9.2's [app] table until DECK.md has a home for them.
+[app."land.arcana.decks"]
+swatch_source = "packager-owned-copy"  # the packager's own copy, scanned

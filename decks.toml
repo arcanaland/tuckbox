@@ -1,1 +1,11 @@
 reserved = ["id", "major", "minor", "about", "submit"]
+
+[[deck]]
+name = "thoth-tarot"
+id = "cab18a41-fdb6-49d3-9481-a3a643a80d01"
+added = 2026-12-12
+
+[[deck]]
+name = "rider-waite-smith"
+id = "8c5dff9f-aa7b-4e6f-9eb8-0d59abce32e9"
+added = 2026-12-12
