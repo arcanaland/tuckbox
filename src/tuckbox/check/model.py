@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path, PurePosixPath
-from typing import ClassVar, Literal
+from typing import Literal
 
 from pydantic import ConfigDict, Field
 
@@ -41,7 +41,6 @@ class DeckFacts(Strict):
     identifier: object = None
     version: object = None  # only ever checked for absence
     rights_status: object = None
-    product_ids: dict[str, object] = Field(default_factory=dict)
     related: list[Relation] = Field(default_factory=list)
 
     @property
@@ -59,23 +58,15 @@ SwatchSource = Literal["packager-owned-copy", "rights-holder-published", "open-p
 
 
 class AppTable(Strict):
-    """[app."land.arcana.decks"]: where the swatches came from, and the "no product ID" flag."""
+    """[app."land.arcana.decks"]: where the swatches came from."""
 
-    default_rule: ClassVar[str] = "app"
-    field_rules: ClassVar[dict[str, str]] = {
-        "swatch_source": "swatch-source",
-        "swatch_source_url": "swatch-source",
-        "product_ids_none": "product-ids",
-    }
     swatch_source: SwatchSource | None = None
     swatch_source_url: str | None = None
-    product_ids_none: Literal[True] | None = None
 
 
 @dataclass(frozen=True)
 class Surrogate:
     path: str
-    has_thumbhash: bool
     has_palette: bool
 
 
@@ -241,7 +232,7 @@ def read_surrogates(tree: Tree, directory: str) -> tuple[tuple[Surrogate, ...], 
         if isinstance(data, Failure):
             failures.append(data)
         else:
-            surrogates.append(Surrogate(f, "thumbhash" in data, bool(data.get("palette"))))
+            surrogates.append(Surrogate(f, bool(data.get("palette"))))
     for f in tree.under(f"{directory}/names/"):
         if isinstance(data := tree.load(f), Failure):
             failures.append(data)

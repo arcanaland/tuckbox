@@ -9,7 +9,7 @@ import tomllib
 from collections.abc import Iterator
 from typing import Any
 
-from tuckbox.check.failure import Failure
+from tuckbox.check.failure import ENTRY_CHANGED, RESERVED_REMOVED, Failure
 from tuckbox.check.model import Snapshot
 from tuckbox.check.tree import Toml
 from tuckbox.records import resolve_base_ref, run_git
@@ -58,10 +58,10 @@ def _entries_kept(
         f"[[{key}]] entry {i + 1} differs from {ref}'s or was removed; "
         "entries may only be added at the end"
     )
-    yield Failure(rel, "append-only", message)
+    yield Failure(rel, ENTRY_CHANGED, message)
 
 
 def _reserved_kept(rel: str, old: list[Any], new: list[Any]) -> Iterator[Failure]:
     gone = {r for r in old if isinstance(r, str)} - {r for r in new if isinstance(r, str)}
     if gone:
-        yield Failure(rel, "append-only", f"reserved names removed: {sorted(gone)}")
+        yield Failure(rel, RESERVED_REMOVED, f"reserved names removed: {sorted(gone)}")

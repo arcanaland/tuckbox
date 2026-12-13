@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tuckbox.check.failure import Failure
+from tuckbox.check.failure import INVALID_TOML, MISSING_TABLE, Failure
 from tuckbox.records import run_git
 
 type Toml = dict[str, Any]
@@ -46,9 +46,9 @@ class Tree:
             with open(self.root / rel, "rb") as f:
                 return tomllib.load(f)
         except FileNotFoundError:
-            return Failure(rel, "missing", "file not found")
+            return Failure(rel, MISSING_TABLE, "file not found")
         except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-            return Failure(rel, "toml", str(e))
+            return Failure(rel, INVALID_TOML, str(e))
 
 
 def list_files(root: Path) -> list[str]:
