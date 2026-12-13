@@ -41,8 +41,9 @@ def test_candidates_take_year_then_publisher() -> None:
 
 
 def test_new_writes_record_and_name(repo: Path) -> None:
-    uid, name, rdir = mint_record(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
-    assert name == "fresh-deck"
+    minted = mint_record(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
+    uid, rdir = minted.uid, minted.directory
+    assert minted.url_name == "fresh-deck"
     assert rdir == repo / "records" / uid[:2] / uid
     deck = tomllib.loads((rdir / "deck.toml").read_text())["deck"]
     assert deck["identifier"] == f"land.arcana.decks/deck/{uid}"
@@ -58,14 +59,28 @@ def test_new_writes_record_and_name(repo: Path) -> None:
     assert {(f.path, f.rule) for f in check_repository(repo)} == {(rel, NO_RIGHTS_STATUS)}
 
 
+def test_new_fills_and_escapes_the_template(repo: Path) -> None:
+    title, publisher = 'The "Quoted" \\ Tarot', "Example Press"
+    minted = mint_record(repo, title, "1990", publisher)
+    deck = tomllib.loads((minted.directory / "deck.toml").read_text())["deck"]
+    assert deck["name"] == title
+    assert deck["published_date"] == "1990"
+    assert deck["publisher"] == publisher
+
+
+def test_new_leaves_out_what_was_not_given(repo: Path) -> None:
+    text = (mint_record(repo, "Fresh Deck").directory / "deck.toml").read_text()
+    assert "$" not in text
+    assert "published_date" not in text
+    assert "publisher" not in text
+
+
 def test_new_suffixes_on_clash(repo: Path) -> None:
-    assert (
-        mint_record(repo, "Example Tarot", "2020", "Example Press")[1] == "example-tarot-2020"
-    )
-    assert (
-        mint_record(repo, "Example Tarot", "2020", "Example Press")[1]
-        == "example-tarot-2020-example-press"
-    )
+    def mint() -> str:
+        return mint_record(repo, "Example Tarot", "2020", "Example Press").url_name
+
+    assert mint() == "example-tarot-2020"
+    assert mint() == "example-tarot-2020-example-press"
     with pytest.raises(UrlNameTaken):
         mint_record(repo, "Example Tarot", "2020", "Example Press")
 

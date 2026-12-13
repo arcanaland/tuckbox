@@ -1,0 +1,19 @@
+[deck]
+schema_version = "2.0"
+name = "$name"
+identifier = "$realm/deck/$uid"
+derivation = "surrogate"
+redistribution = "none"
+published_date = "$published_date"
+publisher = "$publisher"
+
+# "https://rightsstatements.org/vocab/InC/1.0/" for a deck in copyright.
+rights_status = ""
+
+# Provide a link if you can still buy this deck
+# links = [{ rel = "buy", url = "https://…" }]
+
+# Remove this if not a published deck
+[deck.product_ids]
+isbn = ""
+

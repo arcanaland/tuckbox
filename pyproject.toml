@@ -80,7 +80,7 @@ forbidden_modules = ["numpy", "PIL", "cyclopts"]
 name = "Inside check, rules judge the model and the model reads the tree"
 type = "layers"
 containers = ["tuckbox.check"]
-layers = ["history | rules", "model", "schema | tree", "failure"]
+layers = ["history | rules", "model", "schema | source_tree", "failure"]
 
 [dependency-groups]
 dev = [
