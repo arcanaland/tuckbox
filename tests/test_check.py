@@ -1,7 +1,4 @@
-"""One failing case per check rule, against copies of fixtures/good.
-
-The fixtures hold no image files. The image checks create zero-byte files in a temp dir.
-"""
+"""Test the database validation checks"""
 
 import shutil
 from pathlib import Path
