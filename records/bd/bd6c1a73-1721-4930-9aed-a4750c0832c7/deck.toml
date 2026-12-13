@@ -1,0 +1,40 @@
+[deck]
+schema_version = "2.0"
+name = "ASCII Tarot"
+artist = "Kathryn Isabelle Lawrence"
+description = "ASCII art deck by Kathryn Isabelle Lawrence *:･ﾟ✧*:･ﾟ✧"
+
+identifier = "land.arcana.decks/deck/bd6c1a73-1721-4930-9aed-a4750c0832c7"
+packager = "Adam Fidel <adam@arcana.land>"
+published_date = "2020"
+
+related = [{ rel = "surrogate_for", target = "land.arcana/deck/ascii-tarot-lawreka" }, { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+pips = "scenic"
+aspect_ratio = 0.579
+artwork_language = ["en"]
+
+license = "CC0-1.0"  # covers the palettes; rights_status covers the artwork (DECK.md §8)
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "full"
+derivation = "full"
+attribution = "ASCII art by Kathryn Isabelle Lawrence (https://github.com/lawreka/ascii-tarot)."
+copyright = "Copyright (c) Kathryn Isabelle Lawrence 2020"
+
+tags = ["plain-text", "ascii", "quirky"]
+
+# no AI here
+origin = { "iptc-dst" = "digitalCreation" }
+
+# ASCII boobs are SFW
+content_rating = { "oars-1.1" = { artwork_complete = true } }
+
+links = [
+    { rel = "homepage", url = "https://ascii-tarot.com" },
+    { rel = "artist", url = "https://kathrynisabelle.com" },
+    { rel = "buy", url = "https://kathrynisabelle.com/shop" },
+    { rel = "source", url = "https://github.com/lawreka/ascii-tarot" },
+]
+
+# tuckbox's own fields, in §9.2's [app] table until DECK.md has a home for them.
+[app."land.arcana.decks"]
+swatch_source = "open-package"  # extracted from the surrogate_for package's own images

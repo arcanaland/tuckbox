@@ -1,0 +1,18 @@
+[deck]
+identifier = "land.arcana.decks/deck/a66a83f2-cf27-4308-ba57-8c13890e4885"
+related = [{ rel = "surrogate_for", target = "land.arcana/deck/aquatic-tarot" }]
+schema_version = "2.0"
+name = "Aquatic Tarot"
+artist = "Andreas Schröter"
+license = "CC0-1.0"  # covers the palettes; rights_status covers the artwork (DECK.md §8)
+rights_status = "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+copyright = "© 1995-2010 Andreas Schröter"
+description = "Andreas Schröter's beautiful water colour interpretation of the classical and original Rider-Waite tarot deck. The images have a soft dreamy appearance which encourages a calm, serene, contemplative approach."
+attribution = "\"Aquatic Tarot\" by Andreas Schröter (http://www.aquatictarot.net), licensed under CC BY-NC-SA 3.0."
+aspect_ratio = 0.625
+links = [{ rel = "homepage", url = "http://www.aquatictarot.net/" }]
+tags = ["water-color", "dreamy", "rider-waite-smith"]
+
+# tuckbox's own fields, in §9.2's [app] table until DECK.md has a home for them.
+[app."land.arcana.decks"]
+swatch_source = "open-package"  # extracted from the surrogate_for package's own images
