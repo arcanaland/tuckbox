@@ -34,6 +34,7 @@ from tuckbox.check.failure import (
     RECORD_UNNAMED,
     RESERVED_NOT_SEGMENT,
     RESERVED_REMOVED,
+    RIGHTS_NOT_EVALUATED,
     SCHEMA,
     SELF_MERGE,
     URL_WITHOUT_PUBLISHED,
@@ -441,3 +442,22 @@ def test_unknown_app_key_fails(repo: Path) -> None:
 def test_missing_rights_status_fails(repo: Path) -> None:
     edit(repo, DECK, 'rights_status = "https://rightsstatements.org/vocab/InC/1.0/"\n', "")
     assert (DECK, NO_RIGHTS_STATUS) in rules(repo)
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        "https://rightsstatements.org/vocab/CNE/1.0/",
+        "http://rightsstatements.org/vocab/CNE/1.0/",
+        "https://rightsstatements.org/vocab/CNE/1.0",
+    ],
+)
+def test_rights_not_evaluated_fails(repo: Path, uri: str) -> None:
+    edit(repo, DECK, "https://rightsstatements.org/vocab/InC/1.0/", uri)
+    assert (DECK, RIGHTS_NOT_EVALUATED) in rules(repo)
+
+
+def test_undetermined_rights_pass(repo: Path) -> None:
+    uri = "https://rightsstatements.org/vocab/UND/1.0/"
+    edit(repo, DECK, "https://rightsstatements.org/vocab/InC/1.0/", uri)
+    assert check_repository(repo) == []

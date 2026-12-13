@@ -1,5 +1,6 @@
 """Validation rules for individual records"""
 
+import re
 from collections.abc import Iterator
 
 from tuckbox.check.failure import (
@@ -8,6 +9,7 @@ from tuckbox.check.failure import (
     OPEN_PACKAGE_UNNAMED,
     PALETTE_WITHOUT_SOURCE,
     PUBLISHED_WITHOUT_URL,
+    RIGHTS_NOT_EVALUATED,
     URL_WITHOUT_PUBLISHED,
     VERSION_IN_SOURCE,
     Failure,
@@ -16,6 +18,8 @@ from tuckbox.check.model import Record
 from tuckbox.records import REALM, deck_identifier
 
 APP = f'[app."{REALM}"]'
+# RightsStatements.org's "Copyright Not Evaluated": the skeleton's placeholder
+NOT_EVALUATED = re.compile(r"https?://rightsstatements\.org/vocab/CNE/1\.0/?")
 
 
 def identifier_is_directory(r: Record) -> Iterator[Failure]:
@@ -35,6 +39,12 @@ def has_rights_status(r: Record) -> Iterator[Failure]:
     if r.deck.rights_status is None:
         message = "a record states [deck].rights_status for the artwork"
         yield r.fail(NO_RIGHTS_STATUS, message)
+
+
+def rights_evaluated(r: Record) -> Iterator[Failure]:
+    if isinstance(r.deck.rights_status, str) and NOT_EVALUATED.fullmatch(r.deck.rights_status):
+        message = "rights_status is 'Copyright Not Evaluated': look up the artwork's status"
+        yield r.fail(RIGHTS_NOT_EVALUATED, message)
 
 
 def palette_has_source(r: Record) -> Iterator[Failure]:
@@ -74,6 +84,7 @@ RULES = (
     identifier_is_directory,
     no_version,
     has_rights_status,
+    rights_evaluated,
     palette_has_source,
     published_source_has_url,
     url_only_for_published_source,

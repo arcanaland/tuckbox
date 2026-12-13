@@ -10,7 +10,7 @@ from conftest import UID
 
 from tuckbox.build import build_records, stamp_version
 from tuckbox.check import check_repository
-from tuckbox.check.failure import NO_RIGHTS_STATUS
+from tuckbox.check.failure import RIGHTS_NOT_EVALUATED
 from tuckbox.mint import UrlNameTaken, mint_record, slugify, url_name_candidates
 
 
@@ -56,7 +56,7 @@ def test_new_writes_record_and_name(repo: Path) -> None:
     }
     # The skeleton leaves the one fact only a contributor can supply, and says so.
     rel = rdir.relative_to(repo).as_posix() + "/deck.toml"
-    assert {(f.path, f.rule) for f in check_repository(repo)} == {(rel, NO_RIGHTS_STATUS)}
+    assert {(f.path, f.rule) for f in check_repository(repo)} == {(rel, RIGHTS_NOT_EVALUATED)}
 
 
 def test_new_fills_and_escapes_the_template(repo: Path) -> None:
