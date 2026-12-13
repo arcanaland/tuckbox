@@ -7,33 +7,47 @@ change's to fix.
 
 import tomllib
 from collections.abc import Iterator
-from typing import Any
 
 from tuckbox.check.failure import ENTRY_CHANGED, RESERVED_REMOVED, Failure
-from tuckbox.check.model import Snapshot
-from tuckbox.check.tree import Toml
+from tuckbox.check.model import Database, DecksFile, MergedFile
+from tuckbox.check.schema import Strict, parse
+from tuckbox.check.source_tree import Toml
 from tuckbox.records import resolve_base_ref, run_git
 
-TABLE_KEYS = {"decks.toml": "deck", "merged.toml": "merge"}
 
-
-def append_only(snapshot: Snapshot, base: str | None) -> Iterator[Failure]:
-    root = snapshot.tree.root
-    ref = resolve_base_ref(root, base)
+def append_only(database: Database, base: str | None) -> Iterator[Failure]:
+    ref = resolve_base_ref(database.tree.root, base)
     if ref is None:
         return
-    for rel, key in TABLE_KEYS.items():
-        new = snapshot.raw_tables.get(rel)
-        old = _at_ref(snapshot, ref, rel)
-        if new is None or old is None:
-            continue
-        yield from _entries_kept(rel, key, ref, _array(old, key), _array(new, key))
-        if rel == "decks.toml":
-            yield from _reserved_kept(rel, _array(old, "reserved"), _array(new, "reserved"))
+    if decks := _then_and_now(database, ref, "decks.toml", DecksFile):
+        old, new = decks
+        yield from _entries_kept("decks.toml", "deck", ref, old.deck, new.deck)
+        yield from _reserved_kept("decks.toml", old.reserved, new.reserved)
+    if merges := _then_and_now(database, ref, "merged.toml", MergedFile):
+        old, new = merges
+        yield from _entries_kept("merged.toml", "merge", ref, old.merge, new.merge)
 
 
-def _at_ref(snapshot: Snapshot, ref: str, rel: str) -> Toml | None:
-    shown = run_git(snapshot.tree.root, "show", f"{ref}:{rel}")
+def _then_and_now[F: Strict](
+    database: Database, ref: str, rel: str, model: type[F]
+) -> tuple[F, F] | None:
+    """The table at `ref` and in the tree, or None if either is missing or ill-shaped.
+
+    An ill-shaped table in the tree has already been reported by building the database.
+    """
+    old = _at_ref(database, ref, rel)
+    new = database.raw_tables.get(rel)
+    if old is None or new is None:
+        return None
+    old_table, _ = parse(model, old, rel)
+    new_table, _ = parse(model, new, rel)
+    if old_table is None or new_table is None:
+        return None
+    return old_table, new_table
+
+
+def _at_ref(database: Database, ref: str, rel: str) -> Toml | None:
+    shown = run_git(database.tree.root, "show", f"{ref}:{rel}")
     if shown.returncode != 0:
         return None
     try:
@@ -42,14 +56,8 @@ def _at_ref(snapshot: Snapshot, ref: str, rel: str) -> Toml | None:
         return None
 
 
-def _array(data: Toml, key: str) -> list[Any]:
-    """The array under `key`, or none if it isn't one: building the snapshot reported that."""
-    value = data.get(key, [])
-    return value if isinstance(value, list) else []
-
-
 def _entries_kept(
-    rel: str, key: str, ref: str, old: list[Any], new: list[Any]
+    rel: str, key: str, ref: str, old: list[object], new: list[object]
 ) -> Iterator[Failure]:
     if new[: len(old)] == old:
         return
@@ -61,7 +69,6 @@ def _entries_kept(
     yield Failure(rel, ENTRY_CHANGED, message)
 
 
-def _reserved_kept(rel: str, old: list[Any], new: list[Any]) -> Iterator[Failure]:
-    gone = {r for r in old if isinstance(r, str)} - {r for r in new if isinstance(r, str)}
-    if gone:
+def _reserved_kept(rel: str, old: list[str], new: list[str]) -> Iterator[Failure]:
+    if gone := set(old) - set(new):
         yield Failure(rel, RESERVED_REMOVED, f"reserved names removed: {sorted(gone)}")

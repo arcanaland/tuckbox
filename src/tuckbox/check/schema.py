@@ -1,8 +1,4 @@
-"""The pydantic layer: a strict base model, shared value types, and errors turned into Failures.
-
-A model's errors break SCHEMA, unless a value type raised its own error (`rule_error`), which
-names its rule itself.
-"""
+"""Pydantic schema stuff"""
 
 import re
 from collections.abc import Callable
@@ -18,15 +14,13 @@ _OWN_RULES: set[str] = set()
 
 
 class Strict(BaseModel):
-    """No coercion, no unknown keys. A format that isn't wholly tuckbox's sets extra="allow"."""
-
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
 
 def rule_error(
     rule: LiteralString, message: LiteralString, value: object = None
 ) -> PydanticCustomError:
-    """An error whose type is a tuckbox rule. `{value}` in the message is `value`."""
+    """An error whose type is a tuckbox rule."""
     _OWN_RULES.add(rule)
     return PydanticCustomError(rule, message, {"value": value})
 
@@ -40,6 +34,7 @@ def _validator(
         return value
 
     _OWN_RULES.add(rule)
+
     return AfterValidator(check)
 
 
@@ -51,20 +46,22 @@ Segment = Annotated[
     str,
     _validator(
         NAME_NOT_SEGMENT,
-        "'{value}' isn't a DECK.md §3.5 segment (lowercase letters, digits, inner '-')",
+        "'{value}' isn't a valid segment name (lowercase letters, digits, inner '-')",
         _matches(SEGMENT_PATTERN),
     ),
 ]
+
 UuidV4 = Annotated[
     str, _validator(SCHEMA, "'{value}' isn't a lowercase UUID v4", _matches(UUID_V4_PATTERN))
 ]
+
 NonEmptyStr = Annotated[str, _validator(SCHEMA, "must not be blank", lambda v: bool(v.strip()))]
 
 
 def parse[M: Strict](
     model: type[M], data: object, path: str, label: str = ""
 ) -> tuple[M | None, list[Failure]]:
-    """Validate `data` as `model`, or say every way it isn't one."""
+    """Validate data as model."""
     try:
         return model.model_validate(data), []
     except ValidationError as error:

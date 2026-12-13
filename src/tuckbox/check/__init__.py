@@ -6,9 +6,9 @@ source `deck.toml` has no `version`.
 
 The checks run in three steps:
 
-- `model.build` reads the tree into a `Snapshot` and reports every shape problem, using
+- `model.build` reads the tree into a `Database` and reports every shape problem, using
   pydantic models from `schema` for tuckbox's own formats;
-- the `rules` judge the snapshot and each well-formed record;
+- the `rules` judge the database and each well-formed record;
 - `history.append_only` compares the two tables with `base` (default: the first of
   `records.BASE_REFS`).
 """
@@ -18,17 +18,17 @@ from pathlib import Path
 from tuckbox.check.failure import Failure
 from tuckbox.check.history import append_only
 from tuckbox.check.model import build
-from tuckbox.check.rules import RECORD_RULES, SNAPSHOT_RULES
+from tuckbox.check.rules import DATABASE_RULES, RECORD_RULES
 
 __all__ = ["Failure", "check_repository"]
 
 
 def check_repository(root: str | Path, base: str | None = None) -> list[Failure]:
-    snapshot, failures = build(Path(root).resolve())
-    for rule in SNAPSHOT_RULES:
-        failures += rule(snapshot)
-    for record in snapshot.records.values():
+    database, failures = build(Path(root).resolve())
+    for rule in DATABASE_RULES:
+        failures += rule(database)
+    for record in database.records.values():
         for record_rule in RECORD_RULES:
             failures += record_rule(record)
-    failures += append_only(snapshot, base)
+    failures += append_only(database, base)
     return sorted(failures)

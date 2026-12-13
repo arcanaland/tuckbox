@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tuckbox.check.failure import INVALID_TOML, MISSING_TABLE, Failure
 from tuckbox.records import run_git
 
 type Toml = dict[str, Any]
@@ -26,12 +25,12 @@ SKIPPED_DIRECTORIES = {
 
 
 @dataclass(frozen=True)
-class Tree:
+class SourceTree:
     root: Path
     files: tuple[str, ...]
 
     @classmethod
-    def read(cls, root: Path) -> "Tree":
+    def read(cls, root: Path) -> "SourceTree":
         return cls(root, tuple(list_files(root)))
 
     def __contains__(self, rel: str) -> bool:
@@ -40,15 +39,13 @@ class Tree:
     def under(self, prefix: str) -> Iterator[str]:
         return (f for f in self.files if f.startswith(prefix))
 
-    def load(self, rel: str) -> Toml | Failure:
-        """Parse a TOML file under the root, or say why it couldn't be."""
-        try:
-            with open(self.root / rel, "rb") as f:
-                return tomllib.load(f)
-        except FileNotFoundError:
-            return Failure(rel, MISSING_TABLE, "file not found")
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-            return Failure(rel, INVALID_TOML, str(e))
+    def load(self, rel: str) -> Toml:
+        """Parse a TOML file under the root.
+
+        Raises FileNotFoundError, tomllib.TOMLDecodeError or UnicodeDecodeError.
+        """
+        with open(self.root / rel, "rb") as f:
+            return tomllib.load(f)
 
 
 def list_files(root: Path) -> list[str]:

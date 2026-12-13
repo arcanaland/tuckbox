@@ -1,15 +1,7 @@
-"""tuckbox's formats as models, and the snapshot of a tree that the rules judge.
-
-Building the snapshot reports every shape problem. Whatever is ill-shaped is left out, so a rule
-only ever sees well-formed values: fix the shape first, and the rules then run on it.
-
-`[deck]` belongs to DECK.md, so `DeckFacts` reads only the fields tuckbox's own rules need and
-leaves the rest of its shape to libarcana. `[app."land.arcana.decks"]`, `decks.toml` and
-`merged.toml` are tuckbox's, and are modelled whole.
-"""
+"""The database model"""
 
 import datetime
-from collections.abc import Callable
+import tomllib
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -17,13 +9,12 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 
-from tuckbox.check.failure import Failure
+from tuckbox.check.failure import INVALID_TOML, MISSING_TABLE, Failure
 from tuckbox.check.schema import NonEmptyStr, Segment, Strict, UuidV4, parse
-from tuckbox.check.tree import Toml, Tree
+from tuckbox.check.source_tree import SourceTree, Toml
 from tuckbox.records import REALM, SHARD_PATTERN, UUID_V4_PATTERN
 
 type Numbered[T] = tuple[tuple[int, T], ...]
-type TableReader[T] = Callable[[Toml, str], tuple[T | None, list[Failure]]]
 
 # ---- deck.toml -------------------------------------------------------------------------------
 
@@ -35,7 +26,7 @@ class Relation(Strict):
 
 
 class DeckFacts(Strict):
-    """The [deck] fields tuckbox's rules read. DECK.md's full shape is libarcana's to check."""
+    """The [deck] fields tuckbox's rules read."""
 
     model_config = ConfigDict(extra="allow")
     identifier: object = None
@@ -58,7 +49,7 @@ SwatchSource = Literal["packager-owned-copy", "rights-holder-published", "open-p
 
 
 class AppTable(Strict):
-    """[app."land.arcana.decks"]: where the swatches came from."""
+    """Our [app."land.arcana.decks"] table."""
 
     swatch_source: SwatchSource | None = None
     swatch_source_url: str | None = None
@@ -75,7 +66,7 @@ class Record:
     uid: str
     directory: str
     deck: DeckFacts
-    app: AppTable | None  # None when the table is ill-shaped; the rules that read it wait
+    app: AppTable | None
     surrogates: tuple[Surrogate, ...]
 
     @property
@@ -118,7 +109,7 @@ def record_path(f: str) -> RecordPath | None:
 
 
 def find_record_dirs(files: tuple[str, ...]) -> dict[str, str]:
-    """Every well-placed record directory, by UUID. The shard makes each UUID's unique."""
+    """Every well-placed record directory."""
     paths = (record_path(f) for f in files)
     return {p.uid: p.directory for p in paths if p is not None and p.well_placed}
 
@@ -134,8 +125,16 @@ class DeckEntry(Strict):
 
 class DecksFile(Strict):
     reserved: list[str] = Field(default_factory=list)
-    # Each entry is parsed alone, so one bad entry hides no other.
+    # Each entry is parsed independently so one that a bad entry doesn't shadow
     deck: list[object] = Field(default_factory=list)
+
+
+def mentioned_id(entry: object) -> str | None:
+    """The id a [[deck]] entry gives, even if the entry is otherwise ill-formed."""
+    match entry:
+        case {"id": str(uid)}:
+            return uid
+    return None
 
 
 class MergeEntry(Strict):
@@ -153,7 +152,7 @@ class MergedFile(Strict):
 class DecksTable:
     reserved: frozenset[str]
     entries: Numbered[DeckEntry]
-    mentioned_ids: frozenset[str]  # every id an entry gives, well-formed or not
+    mentioned_ids: frozenset[str]  # every id an entry gives regardless if well-formed
 
 
 @dataclass(frozen=True)
@@ -162,119 +161,151 @@ class MergesTable:
 
     @cached_property
     def merged_into(self) -> dict[str, str]:
-        """from -> into, for each merge the rules accept: not a self-merge, not a repeat."""
+        """from -> into."""
         into: dict[str, str] = {}
         for _, m in self.entries:
             if m.from_ != m.into and m.from_ not in into:
                 into[m.from_] = m.into
+
         return into
 
 
-# ---- the snapshot ----------------------------------------------------------------------------
+# ---- the database ----------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
-class Snapshot:
-    tree: Tree
+class Database:
+    tree: SourceTree
     record_dirs: dict[str, str]
-    records: dict[str, Record]  # those whose deck.toml is well formed
+    records: dict[str, Record]
     decks: DecksTable | None
     merges: MergesTable | None
-    raw_tables: dict[str, Toml]  # each table's TOML, for the append-only comparison
+    raw_tables: dict[str, Toml]  # each table's TOML
 
     @property
     def merged_into(self) -> dict[str, str]:
         return self.merges.merged_into if self.merges else {}
 
 
-def build(root: Path) -> tuple[Snapshot, list[Failure]]:
-    tree = Tree.read(root)
-    record_dirs = find_record_dirs(tree.files)
-    failures: list[Failure] = []
-    records: dict[str, Record] = {}
-    for uid, directory in sorted(record_dirs.items()):
-        record, found = read_record(tree, uid, directory)
-        failures += found
-        if record is not None:
-            records[uid] = record
-    raw_tables: dict[str, Toml] = {}
-    decks, found = read_table(tree, "decks.toml", raw_tables, read_decks)
-    failures += found
-    merges, found = read_table(tree, "merged.toml", raw_tables, read_merges)
-    failures += found
-    return Snapshot(tree, record_dirs, records, decks, merges, raw_tables), failures
+def build(root: Path) -> tuple[Database, list[Failure]]:
+    """Create a database model from the files at the provided root"""
+    reader = Reader(SourceTree.read(root))
+    record_dirs = find_record_dirs(reader.tree.files)
+
+    records = {
+        uid: record
+        for uid, directory in sorted(record_dirs.items())
+        if (record := reader.record(uid, directory)) is not None
+    }
+
+    decks = reader.decks()
+    merges = reader.merges()
+
+    database = Database(reader.tree, record_dirs, records, decks, merges, reader.raw_tables)
+
+    return database, reader.failures
 
 
-def read_record(tree: Tree, uid: str, directory: str) -> tuple[Record | None, list[Failure]]:
-    deck_path = f"{directory}/deck.toml"
-    if deck_path not in tree:
-        return None, []  # the layout rule says so
-    data = tree.load(deck_path)
-    if isinstance(data, Failure):
-        return None, [data]
-    manifest, failures = parse(Manifest, data, deck_path)
-    if manifest is None:
-        return None, failures
-    app, found = parse(AppTable, manifest.app.get(REALM, {}), deck_path, f'[app."{REALM}"]')
-    surrogates, found_in_files = read_surrogates(tree, directory)
-    record = Record(uid, directory, manifest.deck, app, surrogates)
-    return record, failures + found + found_in_files
+class Reader:
+    """Reads a directory tree's files into models"""
 
+    def __init__(self, tree: SourceTree) -> None:
+        self.tree = tree
+        self.failures: list[Failure] = []
+        self.raw_tables: dict[str, Toml] = {}  # each table's TOML, for the append-only check
 
-def read_surrogates(tree: Tree, directory: str) -> tuple[tuple[Surrogate, ...], list[Failure]]:
-    """The surrogate files, and a parse failure for any of those or of names/*.toml."""
-    surrogates: list[Surrogate] = []
-    failures: list[Failure] = []
-    for f in tree.under(f"{directory}/surrogate/"):
-        if not f.endswith(".toml"):
-            continue  # the layout rule says so
-        data = tree.load(f)
-        if isinstance(data, Failure):
-            failures.append(data)
-        else:
-            surrogates.append(Surrogate(f, bool(data.get("palette"))))
-    for f in tree.under(f"{directory}/names/"):
-        if isinstance(data := tree.load(f), Failure):
-            failures.append(data)
-    return tuple(surrogates), failures
+    # ---- the steps every file goes through ----
 
+    def load(self, rel: str) -> Toml | None:
+        try:
+            return self.tree.load(rel)
+        except FileNotFoundError:
+            self.failures.append(Failure(rel, MISSING_TABLE, "file not found"))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+            self.failures.append(Failure(rel, INVALID_TOML, str(e)))
+        return None
 
-def read_table[T](
-    tree: Tree, rel: str, raw_tables: dict[str, Toml], read: TableReader[T]
-) -> tuple[T | None, list[Failure]]:
-    data = tree.load(rel)
-    if isinstance(data, Failure):
-        return None, [data]
-    raw_tables[rel] = data
-    return read(data, rel)
+    def parse[M: Strict](
+        self, model: type[M], data: object, rel: str, label: str = ""
+    ) -> M | None:
+        value, found = parse(model, data, rel, label)
+        self.failures += found
+        return value
 
+    # ---- records ----
 
-def read_entries[M: Strict](
-    model: type[M], entries: list[object], rel: str, key: str
-) -> tuple[Numbered[M], list[Failure]]:
-    parsed: list[tuple[int, M]] = []
-    failures: list[Failure] = []
-    for i, entry in enumerate(entries, 1):
-        value, found = parse(model, entry, rel, f"[[{key}]] {i}")
-        failures += found
-        if value is not None:
-            parsed.append((i, value))
-    return tuple(parsed), failures
+    def record(self, uid: str, directory: str) -> Record | None:
+        deck_path = f"{directory}/deck.toml"
+        if deck_path not in self.tree:
+            return None  # the layout rule checks this
 
+        data = self.load(deck_path)
+        if data is None:
+            return None
 
-def read_decks(data: Toml, rel: str) -> tuple[DecksTable | None, list[Failure]]:
-    table, failures = parse(DecksFile, data, rel)
-    if table is None:
-        return None, failures
-    entries, failures = read_entries(DeckEntry, table.deck, rel, "deck")
-    ids = (e.get("id") for e in table.deck if isinstance(e, dict))
-    mentioned = frozenset(i for i in ids if isinstance(i, str))
-    return DecksTable(frozenset(table.reserved), entries, mentioned), failures
+        manifest = self.parse(Manifest, data, deck_path)
+        if manifest is None:
+            return None
 
+        app = self.parse(AppTable, manifest.app.get(REALM, {}), deck_path, f'[app."{REALM}"]')
 
-def read_merges(data: Toml, rel: str) -> tuple[MergesTable | None, list[Failure]]:
-    table, failures = parse(MergedFile, data, rel)
-    if table is None:
-        return None, failures
-    entries, failures = read_entries(MergeEntry, table.merge, rel, "merge")
-    return MergesTable(entries), failures
+        surrogates = self.surrogates(directory)
+
+        self.check_names(directory)
+
+        return Record(uid, directory, manifest.deck, app, surrogates)
+
+    def surrogates(self, directory: str) -> tuple[Surrogate, ...]:
+        surrogates: list[Surrogate] = []
+        for f in self.tree.under(f"{directory}/surrogate/"):
+            if not f.endswith(".toml"):
+                continue  # the layout rule checks this
+
+            if (data := self.load(f)) is not None:
+                surrogates.append(Surrogate(f, bool(data.get("palette"))))
+
+        return tuple(surrogates)
+
+    def check_names(self, directory: str) -> None:
+        for f in self.tree.under(f"{directory}/names/"):
+            self.load(f)
+
+    # ---- the main db table and merge table ----
+
+    def table(self, rel: str) -> Toml | None:
+        data = self.load(rel)
+
+        if data is not None:
+            self.raw_tables[rel] = data
+
+        return data
+
+    def entries[M: Strict](
+        self, model: type[M], entries: list[object], rel: str, key: str
+    ) -> Numbered[M]:
+        parsed = (
+            (i, self.parse(model, entry, rel, f"[[{key}]] {i}"))
+            for i, entry in enumerate(entries, 1)
+        )
+
+        return tuple((i, value) for i, value in parsed if value is not None)
+
+    def decks(self, rel: str = "decks.toml") -> DecksTable | None:
+        data = self.table(rel)
+        table = None if data is None else self.parse(DecksFile, data, rel)
+        if table is None:
+            return None
+
+        entries = self.entries(DeckEntry, table.deck, rel, "deck")
+        mentioned = frozenset(uid for e in table.deck if (uid := mentioned_id(e)) is not None)
+
+        return DecksTable(frozenset(table.reserved), entries, mentioned)
+
+    def merges(self, rel: str = "merged.toml") -> MergesTable | None:
+        data = self.table(rel)
+        table = None if data is None else self.parse(MergedFile, data, rel)
+
+        if table is None:
+            return None
+
+        return MergesTable(self.entries(MergeEntry, table.merge, rel, "merge"))

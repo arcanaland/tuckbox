@@ -1,4 +1,4 @@
-"""Where records live, and the identifiers and names that key them."""
+"""Where database records are found in the source tree."""
 
 import re
 import subprocess
@@ -26,7 +26,7 @@ def record_directory(root: Path, uid: str) -> Path:
 
 
 def find_records(root: Path) -> dict[str, Path]:
-    """Return all known records by by UUID."""
+    """Return all known records by UUID."""
     return {p.name: p for p in sorted((root / "records").glob("??/*")) if p.is_dir()}
 
 
