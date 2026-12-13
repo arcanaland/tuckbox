@@ -8,6 +8,7 @@ dependencies = [
     "cyclopts~=5.7",
     "numpy==2.5.5",
     "pillow==13.0.0",
+    "pydantic~=2.14",
 ]
 
 [project.scripts]
@@ -70,10 +71,16 @@ protected_modules = ["cyclopts"]
 allowed_importers = ["tuckbox.cli"]
 
 [[tool.importlinter.contracts]]
-name = "The record checks only need standard lib"
+name = "The record checks read no pixels"
 type = "forbidden"
 source_modules = ["tuckbox.check", "tuckbox.records"]
-forbidden_modules = ["arcana_tarot", "numpy", "PIL", "cyclopts"]
+forbidden_modules = ["numpy", "PIL", "cyclopts"]
+
+[[tool.importlinter.contracts]]
+name = "Inside check, rules judge the model and the model reads the tree"
+type = "layers"
+containers = ["tuckbox.check"]
+layers = ["history | rules", "model", "schema | tree", "failure"]
 
 [dependency-groups]
 dev = [
