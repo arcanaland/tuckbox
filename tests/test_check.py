@@ -7,8 +7,9 @@ import shutil
 from pathlib import Path
 
 import pytest
-from check import check
 from conftest import MERGED_UID, UID, git
+
+from tuckbox.check import check
 
 RDIR = f"records/11/{UID}"
 DECK = f"{RDIR}/deck.toml"

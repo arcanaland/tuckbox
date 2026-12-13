@@ -1,23 +1,22 @@
 """Mint a record: a UUID v4, a skeleton deck.toml, and its URL name.
 
-    python3 -I tools/new.py "<Deck Name>" [year] [publisher]
-
 The URL name is the title in lowercase with every run of other characters collapsed to `-`.
 If it's taken or reserved, the year is appended, then the publisher too. If even
 that is taken, nothing is written.
 """
 
 import datetime
-import sys
 import tomllib
 import unicodedata
 import uuid
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check import REALM, SEGMENT
+from tuckbox.records import REALM, SEGMENT, record_dir
 
-ROOT = Path(__file__).resolve().parent.parent
+
+class NameTaken(Exception):
+    """Raised when every candidate URL name is taken or reserved. Nothing has been written."""
+
 
 SKELETON = """\
 [deck]
@@ -27,19 +26,19 @@ identifier = "{realm}/deck/{uid}"
 derivation = "surrogate"
 redistribution = "none"
 {published}
-# Required by `just check`: the artwork's copyright status (DECK.md §8.4). For example
+# Required by `tuckbox check`: the artwork's copyright status (DECK.md §8.4). For example
 # "https://rightsstatements.org/vocab/InC/1.0/" for a deck in copyright.
 # rights_status = ""
 
 # links = [{{ rel = "buy", url = "https://…" }}]  # the rights holder's page (DECK.md §8.7)
 
-# Required by `just check`, one of: [deck.product_ids] from the box (DECK.md §4.1.4), a
+# Required by `tuckbox check`, one of: [deck.product_ids] from the box (DECK.md §4.1.4), a
 # surrogate_for relation to an Arcana Land package (§4.1.2.2), or product_ids_none = true below.
 # [deck.product_ids]
 # isbn = ""
 
 # [app."{realm}"]
-# swatch_source = "none"  # required once a surrogate file has a palette
+# swatch_source = "none"  # required once `tuckbox surrogate` has written palettes
 # product_ids_none = true  # you looked, and the product carries no identifier
 """
 
@@ -101,13 +100,13 @@ def new(
     )
     if name is None:
         tried = ", ".join(candidates(title, year, publisher)) or "(nothing usable)"
-        raise SystemExit(
-            f"new: every URL name is taken or reserved: {tried}. "
+        raise NameTaken(
+            f"every URL name is taken or reserved: {tried}. "
             "Pass a year and a publisher, or choose a name by hand."
         )
     while True:
         uid = str(uuid.uuid4())
-        rdir = root / "records" / uid[:2] / uid
+        rdir = record_dir(root, uid)
         if not rdir.exists():
             break
 
@@ -130,19 +129,3 @@ def new(
     added = (today or datetime.date.today()).isoformat()
     table.write_text(text + f'\n[[deck]]\nname = "{name}"\nid = "{uid}"\nadded = {added}\n')
     return uid, name, rdir
-
-
-def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if not 1 <= len(argv) <= 3:
-        print(__doc__, file=sys.stderr)
-        return 2
-    title, year, publisher = [*argv, "", ""][:3]
-    uid, name, rdir = new(ROOT, title, year or None, publisher or None)
-    print(f"{rdir.relative_to(ROOT)}/deck.toml")
-    print(f"decks.arcana.land/{name} -> {uid}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

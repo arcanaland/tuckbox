@@ -1,24 +1,19 @@
 """Draft of tuckbox's export: surrogate decks in, one JSON per deck out.
 
 Reads only deck.toml, names/*.toml and surrogate/**/*.toml. Never opens an image.
-Writes build/export/<slug>.json, plus build/export/decks.js so index.html works from file://
-with no server.
-
-    python3 -I tools/export.py <surrogate-deck-dir>...
+Writes <out>/<slug>.json, plus <out>/decks.js so the workbench's index.html works from file://
+with no server. Not wired into `build`: it's the start of the Catalog step.
 
 What the page computes (hue sort, pooled strips, normalizing by weight sum) is NOT stored here:
 Those follow from `palette` and `palette_weights` alone.
 """
 
 import json
-import sys
 import tomllib
 from pathlib import Path
 from typing import Any
 
 type Toml = dict[str, Any]
-
-OUT = Path(__file__).resolve().parent.parent / "build" / "export"
 
 REF_MAJORS = [
     "The Fool",
@@ -202,22 +197,19 @@ def export(root: Path) -> Toml:
     }
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    decks: list[Toml] = []
-    for arg in sys.argv[1:]:
-        d = export(Path(arg).resolve())
-        (OUT / f"{d['slug']}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
-        decks.append(d)
-        missing = sum(c["palette"] is None for s in d["sections"] for c in s["cards"])
-        print(
-            f"{d['slug']}: {d['record']['card_count']} cards, {len(d['backs'])} back(s), "
-            f"{missing} without a palette"
-        )
-    (OUT / "decks.js").write_text(
-        "window.DECKS = " + json.dumps(decks, ensure_ascii=False) + ";\n"
+def write(decks: list[Path], out: Path) -> list[Toml]:
+    """Export each surrogate deck root in `decks` to `out`; return the exports."""
+    out.mkdir(parents=True, exist_ok=True)
+    done: list[Toml] = []
+    for root in decks:
+        d = export(root.resolve())
+        (out / f"{d['slug']}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
+        done.append(d)
+    (out / "decks.js").write_text(
+        "window.DECKS = " + json.dumps(done, ensure_ascii=False) + ";\n"
     )
+    return done
 
 
-if __name__ == "__main__":
-    main()
+def missing_palettes(d: Toml) -> int:
+    return sum(c["palette"] is None for s in d["sections"] for c in s["cards"])

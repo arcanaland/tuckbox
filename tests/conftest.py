@@ -1,11 +1,8 @@
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 GOOD = Path(__file__).resolve().parent / "fixtures" / "good"
 UID = "11111111-1111-4111-8111-111111111111"

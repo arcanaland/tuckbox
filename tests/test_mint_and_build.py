@@ -1,15 +1,15 @@
-"""tools/new.py and tools/build.py."""
+"""tuckbox.mint and tuckbox.build."""
 
 import datetime
 import tomllib
 import zipfile
 from pathlib import Path
 
-import new
 import pytest
-from check import check
+from conftest import UID
 
-import build
+from tuckbox import build, mint
+from tuckbox.check import check
 
 
 @pytest.mark.parametrize(
@@ -23,23 +23,23 @@ import build
     ],
 )
 def test_slug(title: str, expected: str) -> None:
-    assert new.slug(title) == expected
+    assert mint.slug(title) == expected
 
 
 def test_candidates_take_year_then_publisher() -> None:
-    assert new.candidates("Celtic Tarot", "1990", "Example Press") == [
+    assert mint.candidates("Celtic Tarot", "1990", "Example Press") == [
         "celtic-tarot",
         "celtic-tarot-1990",
         "celtic-tarot-1990-example-press",
     ]
-    assert new.candidates("Celtic Tarot", None, "Example Press") == [
+    assert mint.candidates("Celtic Tarot", None, "Example Press") == [
         "celtic-tarot",
         "celtic-tarot-example-press",
     ]
 
 
 def test_new_writes_record_and_name(repo: Path) -> None:
-    uid, name, rdir = new.new(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
+    uid, name, rdir = mint.new(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
     assert name == "fresh-deck"
     assert rdir == repo / "records" / uid[:2] / uid
     deck = tomllib.loads((rdir / "deck.toml").read_text())["deck"]
@@ -60,20 +60,20 @@ def test_new_writes_record_and_name(repo: Path) -> None:
 
 
 def test_new_suffixes_on_clash(repo: Path) -> None:
-    assert new.new(repo, "Example Tarot", "2020", "Example Press")[1] == "example-tarot-2020"
+    assert mint.new(repo, "Example Tarot", "2020", "Example Press")[1] == "example-tarot-2020"
     assert (
-        new.new(repo, "Example Tarot", "2020", "Example Press")[1]
+        mint.new(repo, "Example Tarot", "2020", "Example Press")[1]
         == "example-tarot-2020-example-press"
     )
-    with pytest.raises(SystemExit):
-        new.new(repo, "Example Tarot", "2020", "Example Press")
+    with pytest.raises(mint.NameTaken):
+        mint.new(repo, "Example Tarot", "2020", "Example Press")
 
 
 def test_new_refuses_reserved_and_empty(repo: Path) -> None:
-    with pytest.raises(SystemExit):
-        new.new(repo, "About")
-    with pytest.raises(SystemExit):
-        new.new(repo, "???")
+    with pytest.raises(mint.NameTaken):
+        mint.new(repo, "About")
+    with pytest.raises(mint.NameTaken):
+        mint.new(repo, "???")
 
 
 SOURCE = """# a comment that must survive
@@ -103,15 +103,13 @@ def test_stamp_refuses_identifier_outside_deck() -> None:
         build.stamp('[deck]\nname = "X"\n\n[other]\nidentifier = "y"\n', "1")
 
 
-def test_build_packs_a_container(
-    git_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("TUCKBOX_VALIDATOR", str(tmp_path / "no-such-validator"))
-    monkeypatch.setattr(build, "DEFAULT_VALIDATOR", tmp_path / "no-such-validator")
+def test_build_packs_and_validates_a_container(git_repo: Path, tmp_path: Path) -> None:
     out = tmp_path / "out"
-    assert build.build(git_repo, out_dir=out)
-    (deck,) = out.iterdir()
-    with zipfile.ZipFile(deck) as z:
+    (result,) = build.build(git_repo, out_dir=out)
+    assert result.ok, result.diagnostics
+    assert result.version == "1"  # one commit on main touched the record
+    assert result.container == out / f"{UID}.tarotdeck"
+    with zipfile.ZipFile(result.container) as z:
         first = z.infolist()[0]
         assert first.filename == "mimetype" and first.compress_type == zipfile.ZIP_STORED
         assert z.read("mimetype") == b"application/vnd.arcana-land.tarotdeck+zip"
@@ -121,4 +119,35 @@ def test_build_packs_a_container(
             "surrogate/major_arcana/00.toml",
         ]
         stamped = tomllib.loads(z.read("deck.toml").decode())
-    assert stamped["deck"]["version"] == "1"  # one commit on main touched the record
+    assert stamped["deck"]["version"] == "1"
+
+
+def test_build_outside_main_is_a_preview(repo: Path, tmp_path: Path) -> None:
+    (result,) = build.build(repo, out_dir=tmp_path)
+    assert result.ok and result.preview and result.version == "0"
+
+
+def test_build_reports_an_unknown_record(repo: Path, tmp_path: Path) -> None:
+    (result,) = build.build(repo, ["33333333-3333-4333-8333-333333333333"], tmp_path)
+    assert not result.ok and result.error == "no such record"
+
+
+def test_build_reports_a_record_it_cannot_stamp(repo: Path, tmp_path: Path) -> None:
+    deck = repo / "records" / "11" / UID / "deck.toml"
+    deck.write_text(deck.read_text().replace("identifier =", "# identifier ="))
+    (result,) = build.build(repo, out_dir=tmp_path)
+    assert not result.ok and result.container is None
+
+
+def test_build_fails_on_a_validation_error(repo: Path, tmp_path: Path) -> None:
+    deck = repo / "records" / "11" / UID / "deck.toml"
+    deck.write_text(
+        deck.read_text().replace(
+            "[deck.product_ids]",
+            'related = [{ rel = "surrogate_for", target = "Not An Identifier" }]\n\n'
+            "[deck.product_ids]",
+        )
+    )
+    (result,) = build.build(repo, out_dir=tmp_path)
+    assert not result.ok
+    assert any(d.code == "bad-related-entry" for d in result.diagnostics)

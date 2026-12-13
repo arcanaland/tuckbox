@@ -1,34 +1,24 @@
-"""tuckbox's record checks. Stdlib only: CI runs it.
+"""The record checks: everything about the source tree that a pull request can get wrong.
 
-    python3 -I tools/check.py [--root DIR] [--base REF]
+`check` returns one Failure per problem. It reads the source tree only. Validating the built
+package against DECK.md §10.4 is `build`'s job, because a source `deck.toml` has no `version`.
 
-Prints one `path: rule: message` line per failure and exits 1 if there is any. It checks the
-source tree. The built package's §10.4 validation is `tools/build.py`'s job, because a source
-`deck.toml` has no `version`.
-
-`--base` is the ref the two tables must only append to. It defaults to `main`, then
-`origin/main`. Where neither ref, or the file in it, exists, the append-only check passes.
+The two tables must only append to `base` (default: the first of `records.BASE_REFS`). Where
+there's no such ref, or the file isn't in it, the append-only check passes.
 """
 
-import argparse
 import datetime
 import os
 import re
-import subprocess
-import sys
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, override
 
-type Toml = dict[str, Any]
+from tuckbox.records import REALM, SEGMENT, SHARD, UUID_V4, base_ref, git, identifier
 
-REALM = "land.arcana.decks"
-UUID_V4 = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
-SHARD = re.compile(r"[0-9a-f]{2}")
-# DECK.md §3.5: segment = segment-char [ *( segment-char / "-" ) segment-char ]
-SEGMENT = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
+type Toml = dict[str, Any]
 
 # No artwork at any size. Extensions are matched case-insensitively.
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg", ".ansi"}
@@ -88,30 +78,16 @@ class Checker:
 
     def files(self) -> list[str]:
         """Every file a commit could contain: tracked plus untracked-but-not-ignored."""
-        try:
-            out = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(self.root),
-                    "ls-files",
-                    "-z",
-                    "--cached",
-                    "--others",
-                    "--exclude-standard",
-                ],
-                capture_output=True,
-                check=True,
-            ).stdout
+        r = git(self.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+        if r.returncode == 0:
             # A file deleted from the work tree but still in the index isn't there to check.
-            return sorted(p for p in out.decode().split("\0") if p and (self.root / p).exists())
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            found: list[str] = []
-            for dirpath, dirnames, filenames in os.walk(self.root):
-                dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-                rel = Path(dirpath).relative_to(self.root)
-                found += [(rel / f).as_posix() for f in filenames]
-            return sorted(found)
+            return sorted(p for p in r.stdout.split("\0") if p and (self.root / p).exists())
+        found: list[str] = []
+        for dirpath, dirnames, filenames in os.walk(self.root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            rel = Path(dirpath).relative_to(self.root)
+            found += [(rel / f).as_posix() for f in filenames]
+        return sorted(found)
 
     # ---- no images ----------------------------------------------------------------------
 
@@ -179,11 +155,11 @@ class Checker:
         deck = manifest.get("deck", {})
 
         ident = deck.get("identifier")
-        if ident != f"{REALM}/deck/{uid}":
+        if ident != identifier(uid):
             self.fail(
                 deck_path,
                 "identifier",
-                f"identifier is {ident!r}, expected '{REALM}/deck/{uid}' (the directory)",
+                f"identifier is {ident!r}, expected '{identifier(uid)}' (the directory)",
             )
         if "version" in deck:
             self.fail(
@@ -294,40 +270,16 @@ class Checker:
             return []
         return entries
 
-    def base_ref(self) -> str | None:
-        refs = [self.base] if self.base is not None else ["main", "origin/main"]
-        for ref in refs:
-            r = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(self.root),
-                    "rev-parse",
-                    "--verify",
-                    "-q",
-                    f"{ref}^{{commit}}",
-                ],
-                capture_output=True,
-                check=False,
-            )
-            if r.returncode == 0:
-                return ref
-        return None
-
     def check_append_only(self, rel: str, data: Toml) -> None:
-        ref = self.base_ref()
+        ref = base_ref(self.root, self.base)
         if ref is None:
             return
-        r = subprocess.run(
-            ["git", "-C", str(self.root), "show", f"{ref}:{rel}"],
-            capture_output=True,
-            check=False,
-        )
+        r = git(self.root, "show", f"{ref}:{rel}")
         if r.returncode != 0:
             return  # the base has no such file yet
         try:
-            old = tomllib.loads(r.stdout.decode())
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            old = tomllib.loads(r.stdout)
+        except tomllib.TOMLDecodeError:
             return  # the base's own breakage isn't this PR's to fix
         key = TABLES[rel]
         old_entries, new_entries = old.get(key, []), data.get(key, [])
@@ -470,24 +422,3 @@ class Checker:
 
 def check(root: str | Path, base: str | None = None) -> list[Failure]:
     return Checker(root, base).run()
-
-
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--root", default=Path(__file__).resolve().parent.parent)
-    ap.add_argument(
-        "--base", help="ref the tables must only append to (default: main, origin/main)"
-    )
-    args = ap.parse_args(argv)
-    failures = check(args.root, args.base)
-    for f in failures:
-        print(f)
-    if failures:
-        print(f"\n{len(failures)} failure(s)", file=sys.stderr)
-        return 1
-    print("check: ok")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
