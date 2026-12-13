@@ -9,14 +9,14 @@ from pathlib import Path
 import pytest
 from conftest import MERGED_UID, UID, git
 
-from tuckbox.check import check
+from tuckbox.check import check_repository
 
 RDIR = f"records/11/{UID}"
 DECK = f"{RDIR}/deck.toml"
 
 
 def rules(root: Path, base: str | None = None) -> set[tuple[str, str]]:
-    return {(f.path, f.rule) for f in check(root, base)}
+    return {(f.path, f.rule) for f in check_repository(root, base)}
 
 
 def edit(root: Path, rel: str, old: str, new: str) -> None:
@@ -41,11 +41,11 @@ def touch(root: Path, rel: str) -> None:
 
 
 def test_good_fixture_passes(repo: Path) -> None:
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_good_fixture_passes_in_git(git_repo: Path) -> None:
-    assert check(git_repo) == []
+    assert check_repository(git_repo) == []
 
 
 # ---- images ----------------------------------------------------------------------------------
@@ -185,7 +185,7 @@ def test_reassigned_name_fails(repo: Path) -> None:
 def test_retitle_and_back_passes(repo: Path) -> None:
     add_name(repo, "example-tarot-2")
     add_name(repo, "example-tarot")
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_name_for_unknown_uuid_fails(repo: Path) -> None:
@@ -224,7 +224,7 @@ def test_append_passes(git_repo: Path) -> None:
     add_name(git_repo, "example-tarot-2026")
     append(git_repo, "merged.toml", "# a comment\n")
     edit(git_repo, "decks.toml", "reserved =", "# a comment\nreserved =")
-    assert check(git_repo) == []
+    assert check_repository(git_repo) == []
 
 
 def test_edited_entry_fails(git_repo: Path) -> None:
@@ -265,7 +265,7 @@ def test_base_without_file_passes(git_repo: Path) -> None:
     (git_repo / "merged.toml").write_text(
         f'[[merge]]\nfrom = "{MERGED_UID}"\ninto = "{UID}"\ndate = 2026-12-12\nreason = "dup"\n'
     )
-    assert check(git_repo) == []
+    assert check_repository(git_repo) == []
 
 
 # ---- merged.toml -----------------------------------------------------------------------------
@@ -301,7 +301,7 @@ def test_merge_into_dead_record_fails(repo: Path) -> None:
 
 def test_merge_chain_to_live_record_passes(repo: Path) -> None:
     add_merge(repo, "33333333-3333-4333-8333-333333333333", MERGED_UID)
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_self_merge_fails(repo: Path) -> None:
@@ -346,7 +346,7 @@ def test_palette_with_swatch_source_none_fails(repo: Path) -> None:
 def test_no_palette_needs_no_swatch_source(repo: Path) -> None:
     (repo / RDIR / "surrogate/major_arcana/00.toml").write_text("")
     set_app(repo, "")
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_unknown_swatch_source_fails(repo: Path) -> None:
@@ -365,7 +365,7 @@ def test_rights_holder_published_with_url_passes(repo: Path) -> None:
         'swatch_source = "rights-holder-published"\n'
         'swatch_source_url = "https://example.com/deck"\n',
     )
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_url_without_rights_holder_published_fails(repo: Path) -> None:
@@ -390,7 +390,7 @@ def test_open_package_with_surrogate_for_passes(repo: Path) -> None:
         'related = [{ rel = "surrogate_for", target = "land.arcana/deck/example" }]\n\n'
         "[deck.product_ids]",
     )
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_unknown_app_key_fails(repo: Path) -> None:
@@ -418,7 +418,7 @@ def test_no_correspondence_fails(repo: Path) -> None:
 def test_product_ids_none_passes(repo: Path) -> None:
     drop_product_ids(repo)
     set_app(repo, 'swatch_source = "packager-owned-copy"\nproduct_ids_none = true\n')
-    assert check(repo) == []
+    assert check_repository(repo) == []
 
 
 def test_product_ids_none_false_fails(repo: Path) -> None:

@@ -12,11 +12,11 @@ from numpy.typing import NDArray
 from PIL import Image
 
 # What Pillow decodes here. An SVG (DECK.md §6.2) or ANSI root has no pixels to extract from.
-RASTER_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"}
+RASTER_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"}
 
 
 @dataclass(frozen=True)
-class Rgba:
+class RgbaPixels:
     """Row-major RGBA, 8 bits a channel, flattened and read-only."""
 
     data: NDArray[np.uint8]
@@ -24,9 +24,9 @@ class Rgba:
     height: int
 
 
-def decode(path: Path) -> Rgba:
+def decode_to_rgba(path: Path) -> RgbaPixels:
     with Image.open(path) as image:
         converted = image.convert("RGBA")
         data = np.ascontiguousarray(np.asarray(converted, dtype=np.uint8)).reshape(-1)
     data.flags.writeable = False
-    return Rgba(data, converted.width, converted.height)
+    return RgbaPixels(data, converted.width, converted.height)

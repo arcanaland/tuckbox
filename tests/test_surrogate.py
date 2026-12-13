@@ -1,4 +1,4 @@
-"""tuckbox.arcana.extract and `tuckbox surrogate`, against a package made at test time.
+"""generate_surrogates and `tuckbox surrogate`, against a package made at test time.
 
 The package's images are drawn in a temp dir: no image file is kept in the repository.
 """
@@ -10,7 +10,7 @@ import pytest
 from conftest import UID
 from PIL import Image
 
-from tuckbox import arcana
+from tuckbox.arcana import SurrogateSourceError, generate_surrogates
 from tuckbox.cli import app
 
 PACKAGE_ID = "land.arcana/deck/example"
@@ -55,9 +55,9 @@ def palette(path: Path) -> list[str]:
 
 
 def test_extract_writes_palettes_and_no_images(repo: Path, package: Path) -> None:
-    result = arcana.extract(package, record(repo))
-    assert result.written == 3  # two cards and the back
-    assert result.skipped == ["major_arcana.02"]  # SVG only: nothing to decode
+    report = generate_surrogates(package, record(repo))
+    assert report.written == 3  # two cards and the back
+    assert report.skipped == ["major_arcana.02"]  # SVG only: nothing to decode
     out = record(repo) / "surrogate"
     files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
     assert files == ["card_backs/default.toml", "major_arcana/00.toml", "major_arcana/01.toml"]
@@ -70,7 +70,7 @@ def test_extract_replaces_the_old_surrogates(repo: Path, package: Path) -> None:
     stale = record(repo) / "surrogate/minor_arcana/cups/ace.toml"
     stale.parent.mkdir(parents=True)
     stale.write_text('palette = ["#000000"]\n')
-    arcana.extract(package, record(repo))
+    generate_surrogates(package, record(repo))
     assert not stale.exists()
 
 
@@ -78,14 +78,14 @@ def test_extract_refuses_derivation_none(repo: Path, package: Path) -> None:
     manifest = package / "deck.toml"
     manifest.write_text(manifest.read_text().replace('"full"', '"none"'))
     before = (record(repo) / "surrogate/major_arcana/00.toml").read_text()
-    with pytest.raises(arcana.ExtractError, match="derivation"):
-        arcana.extract(package, record(repo))
+    with pytest.raises(SurrogateSourceError, match="derivation"):
+        generate_surrogates(package, record(repo))
     assert (record(repo) / "surrogate/major_arcana/00.toml").read_text() == before
 
 
 def test_extract_refuses_the_wrong_package(repo: Path, package: Path) -> None:
-    with pytest.raises(arcana.ExtractError, match="surrogate_for"):
-        arcana.extract(package, record(repo), "land.arcana/deck/another")
+    with pytest.raises(SurrogateSourceError, match="surrogate_for"):
+        generate_surrogates(package, record(repo), "land.arcana/deck/another")
 
 
 # ---- the command ------------------------------------------------------------------------

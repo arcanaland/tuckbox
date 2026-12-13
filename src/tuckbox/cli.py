@@ -7,28 +7,29 @@ from typing import Final
 
 import cyclopts
 
-from tuckbox import arcana, mint
-from tuckbox import build as building
-from tuckbox import check as checking
-from tuckbox import export as exporting
-from tuckbox.records import REALM, NotARepo, find_root, records
+from tuckbox.arcana import SurrogateSourceError, generate_surrogates
+from tuckbox.build import build_records
+from tuckbox.check import check_repository
+from tuckbox.export import count_missing_palettes, write_exports
+from tuckbox.mint import UrlNameTaken, mint_record
+from tuckbox.records import REALM, RepositoryNotFound, find_records, find_repository_root
 
-OK: Final = 0
-FAILED: Final = 1
-USAGE: Final = 2
+EXIT_OK: Final = 0
+EXIT_FAILED: Final = 1
+EXIT_USAGE: Final = 2
 
 app = cyclopts.App(name="tuckbox", help="Check, mint and build tuckbox records.")
 
 
-def _root() -> Path:
+def _repository_root_or_exit() -> Path:
     try:
-        return find_root(Path.cwd())
-    except NotARepo as e:
+        return find_repository_root(Path.cwd())
+    except RepositoryNotFound as e:
         print(f"tuckbox: {e}", file=sys.stderr)
-        raise SystemExit(USAGE) from e
+        raise SystemExit(EXIT_USAGE) from e
 
 
-def _shown(root: Path, path: Path) -> Path:
+def _display_path(root: Path, path: Path) -> Path:
     return path.relative_to(root) if path.is_relative_to(root) else path
 
 
@@ -41,14 +42,14 @@ def check(*, base: str | None = None) -> int:
     base
         The ref decks.toml and merged.toml may only append to. Default: main, then origin/main.
     """
-    failures = checking.check(_root(), base)
+    failures = check_repository(_repository_root_or_exit(), base)
     for f in failures:
         print(f)
     if failures:
         print(f"\n{len(failures)} failure(s)", file=sys.stderr)
-        return FAILED
+        return EXIT_FAILED
     print("check: ok")
-    return OK
+    return EXIT_OK
 
 
 @app.command
@@ -64,15 +65,15 @@ def new(name: str, year: str | None = None, publisher: str | None = None, /) -> 
     publisher
         Appended after the year if that's taken too.
     """
-    root = _root()
+    root = _repository_root_or_exit()
     try:
-        uid, url_name, rdir = mint.new(root, name, year or None, publisher or None)
-    except mint.NameTaken as e:
+        uid, url_name, record_dir = mint_record(root, name, year or None, publisher or None)
+    except UrlNameTaken as e:
         print(f"new: {e}", file=sys.stderr)
-        return FAILED
-    print(f"{_shown(root, rdir)}/deck.toml")
+        return EXIT_FAILED
+    print(f"{_display_path(root, record_dir)}/deck.toml")
     print(f"decks.arcana.land/{url_name} -> {uid}")
-    return OK
+    return EXIT_OK
 
 
 @app.command
@@ -86,21 +87,21 @@ def build(*uuids: str, out: Path | None = None) -> int:
     out
         Where the containers go. Default: build/ at the repository root.
     """
-    root = _root()
+    root = _repository_root_or_exit()
     ok = True
-    for b in building.build(root, list(uuids) if uuids else None, out):
-        if b.error is not None or b.container is None:
-            print(f"{b.uid}: {b.error}")
+    for report in build_records(root, list(uuids) if uuids else None, out):
+        if report.error is not None or report.container is None:
+            print(f"{report.uid}: {report.error}")
             ok = False
             continue
-        note = " (preview: not on main yet)" if b.preview else ""
-        print(f"{_shown(root, b.container)}: version {b.version}{note}")
-        for d in b.diagnostics:
+        note = " (preview: not on main yet)" if report.preview else ""
+        print(f"{_display_path(root, report.container)}: version {report.version}{note}")
+        for d in report.diagnostics:
             print(f"    {d.level}[{d.code}] {d.where}: {d.message}")
-        if not b.diagnostics:
+        if not report.diagnostics:
             print("    valid: no diagnostics")
-        ok = ok and b.ok
-    return OK if ok else FAILED
+        ok = ok and report.ok
+    return EXIT_OK if ok else EXIT_FAILED
 
 
 @app.command
@@ -117,33 +118,33 @@ def surrogate(package: Path, record: str, /) -> int:
     record
         The record's UUID.
     """
-    root = _root()
-    rdir = records(root).get(record)
-    if rdir is None:
+    root = _repository_root_or_exit()
+    record_dir = find_records(root).get(record)
+    if record_dir is None:
         print(f"surrogate: no record {record}", file=sys.stderr)
-        return USAGE
-    with open(rdir / "deck.toml", "rb") as f:
+        return EXIT_USAGE
+    with open(record_dir / "deck.toml", "rb") as f:
         manifest = tomllib.load(f)
     app_table = manifest.get("app", {}).get(REALM, {})
     related = manifest.get("deck", {}).get("related", [])
     targets = [r.get("target") for r in related if r.get("rel") == "surrogate_for"]
     # An open-package record's palettes must come from the very package it names.
-    expect = (
+    expect_identifier = (
         targets[0] if app_table.get("swatch_source") == "open-package" and targets else None
     )
     try:
-        result = arcana.extract(package.resolve(), rdir, expect)
-    except arcana.ExtractError as e:
+        report = generate_surrogates(package.resolve(), record_dir, expect_identifier)
+    except SurrogateSourceError as e:
         print(f"surrogate: {e}", file=sys.stderr)
-        return FAILED
-    print(f"{_shown(root, rdir)}/surrogate: {result.written} files from {package}")
-    for label in result.skipped:
+        return EXIT_FAILED
+    print(f"{_display_path(root, record_dir)}/surrogate: {report.written} files from {package}")
+    for label in report.skipped:
         print(f"    skipped {label}: no raster image")
-    if result.written and "swatch_source" not in app_table:
+    if report.written and "swatch_source" not in app_table:
         print(
             f'    now set [app."{REALM}"].swatch_source in deck.toml (tuckbox check needs it)'
         )
-    return OK
+    return EXIT_OK
 
 
 @app.command
@@ -157,16 +158,18 @@ def export(*uuids: str, out: Path | None = None) -> int:
     out
         Default: build/export/ at the repository root.
     """
-    root = _root()
-    found = records(root)
+    root = _repository_root_or_exit()
+    found = find_records(root)
     missing = [u for u in uuids if u not in found]
     if missing:
         print(f"export: no record {', '.join(missing)}", file=sys.stderr)
-        return USAGE
-    dirs = [found[u] for u in uuids] if uuids else list(found.values())
-    for d in exporting.write(dirs, out if out is not None else root / "build" / "export"):
+        return EXIT_USAGE
+    record_dirs = [found[u] for u in uuids] if uuids else list(found.values())
+    out = out if out is not None else root / "build" / "export"
+    for exported in write_exports(record_dirs, out):
         print(
-            f"{d['slug']}: {d['record']['card_count']} cards, {len(d['backs'])} back(s), "
-            f"{exporting.missing_palettes(d)} without a palette"
+            f"{exported['slug']}: {exported['record']['card_count']} cards, "
+            f"{len(exported['backs'])} back(s), "
+            f"{count_missing_palettes(exported)} without a palette"
         )
-    return OK
+    return EXIT_OK

@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 from conftest import UID
 
-from tuckbox import build, mint
-from tuckbox.check import check
+from tuckbox.build import build_records, stamp_version
+from tuckbox.check import check_repository
+from tuckbox.mint import UrlNameTaken, mint_record, slugify, url_name_candidates
 
 
 @pytest.mark.parametrize(
@@ -23,23 +24,23 @@ from tuckbox.check import check
     ],
 )
 def test_slug(title: str, expected: str) -> None:
-    assert mint.slug(title) == expected
+    assert slugify(title) == expected
 
 
 def test_candidates_take_year_then_publisher() -> None:
-    assert mint.candidates("Celtic Tarot", "1990", "Example Press") == [
+    assert url_name_candidates("Celtic Tarot", "1990", "Example Press") == [
         "celtic-tarot",
         "celtic-tarot-1990",
         "celtic-tarot-1990-example-press",
     ]
-    assert mint.candidates("Celtic Tarot", None, "Example Press") == [
+    assert url_name_candidates("Celtic Tarot", None, "Example Press") == [
         "celtic-tarot",
         "celtic-tarot-example-press",
     ]
 
 
 def test_new_writes_record_and_name(repo: Path) -> None:
-    uid, name, rdir = mint.new(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
+    uid, name, rdir = mint_record(repo, "Fresh Deck", today=datetime.date(2026, 12, 13))
     assert name == "fresh-deck"
     assert rdir == repo / "records" / uid[:2] / uid
     deck = tomllib.loads((rdir / "deck.toml").read_text())["deck"]
@@ -53,27 +54,29 @@ def test_new_writes_record_and_name(repo: Path) -> None:
     }
     # The skeleton leaves the two facts only a contributor can supply, and says so.
     rel = rdir.relative_to(repo).as_posix() + "/deck.toml"
-    assert {(f.path, f.rule) for f in check(repo)} == {
+    assert {(f.path, f.rule) for f in check_repository(repo)} == {
         (rel, "rights-status"),
         (rel, "correspondence"),
     }
 
 
 def test_new_suffixes_on_clash(repo: Path) -> None:
-    assert mint.new(repo, "Example Tarot", "2020", "Example Press")[1] == "example-tarot-2020"
     assert (
-        mint.new(repo, "Example Tarot", "2020", "Example Press")[1]
+        mint_record(repo, "Example Tarot", "2020", "Example Press")[1] == "example-tarot-2020"
+    )
+    assert (
+        mint_record(repo, "Example Tarot", "2020", "Example Press")[1]
         == "example-tarot-2020-example-press"
     )
-    with pytest.raises(mint.NameTaken):
-        mint.new(repo, "Example Tarot", "2020", "Example Press")
+    with pytest.raises(UrlNameTaken):
+        mint_record(repo, "Example Tarot", "2020", "Example Press")
 
 
 def test_new_refuses_reserved_and_empty(repo: Path) -> None:
-    with pytest.raises(mint.NameTaken):
-        mint.new(repo, "About")
-    with pytest.raises(mint.NameTaken):
-        mint.new(repo, "???")
+    with pytest.raises(UrlNameTaken):
+        mint_record(repo, "About")
+    with pytest.raises(UrlNameTaken):
+        mint_record(repo, "???")
 
 
 SOURCE = """# a comment that must survive
@@ -88,28 +91,28 @@ identifier = "not this one"
 
 
 def test_stamp_inserts_after_identifier() -> None:
-    out = build.stamp(SOURCE, "7")
+    out = stamp_version(SOURCE, "7")
     assert out == SOURCE.replace("# trailing\n", '# trailing\nversion = "7"\n')
     assert tomllib.loads(out)["deck"]["version"] == "7"
 
 
 def test_stamp_refuses_existing_version() -> None:
     with pytest.raises(ValueError):
-        build.stamp(SOURCE.replace('name = "X"', 'version = "1"'), "2")
+        stamp_version(SOURCE.replace('name = "X"', 'version = "1"'), "2")
 
 
 def test_stamp_refuses_identifier_outside_deck() -> None:
     with pytest.raises(ValueError):
-        build.stamp('[deck]\nname = "X"\n\n[other]\nidentifier = "y"\n', "1")
+        stamp_version('[deck]\nname = "X"\n\n[other]\nidentifier = "y"\n', "1")
 
 
 def test_build_packs_and_validates_a_container(git_repo: Path, tmp_path: Path) -> None:
     out = tmp_path / "out"
-    (result,) = build.build(git_repo, out_dir=out)
-    assert result.ok, result.diagnostics
-    assert result.version == "1"  # one commit on main touched the record
-    assert result.container == out / f"{UID}.tarotdeck"
-    with zipfile.ZipFile(result.container) as z:
+    (report,) = build_records(git_repo, out_dir=out)
+    assert report.ok, report.diagnostics
+    assert report.version == "1"  # one commit on main touched the record
+    assert report.container == out / f"{UID}.tarotdeck"
+    with zipfile.ZipFile(report.container) as z:
         first = z.infolist()[0]
         assert first.filename == "mimetype" and first.compress_type == zipfile.ZIP_STORED
         assert z.read("mimetype") == b"application/vnd.arcana-land.tarotdeck+zip"
@@ -123,20 +126,20 @@ def test_build_packs_and_validates_a_container(git_repo: Path, tmp_path: Path) -
 
 
 def test_build_outside_main_is_a_preview(repo: Path, tmp_path: Path) -> None:
-    (result,) = build.build(repo, out_dir=tmp_path)
-    assert result.ok and result.preview and result.version == "0"
+    (report,) = build_records(repo, out_dir=tmp_path)
+    assert report.ok and report.preview and report.version == "0"
 
 
 def test_build_reports_an_unknown_record(repo: Path, tmp_path: Path) -> None:
-    (result,) = build.build(repo, ["33333333-3333-4333-8333-333333333333"], tmp_path)
-    assert not result.ok and result.error == "no such record"
+    (report,) = build_records(repo, ["33333333-3333-4333-8333-333333333333"], tmp_path)
+    assert not report.ok and report.error == "no such record"
 
 
 def test_build_reports_a_record_it_cannot_stamp(repo: Path, tmp_path: Path) -> None:
     deck = repo / "records" / "11" / UID / "deck.toml"
     deck.write_text(deck.read_text().replace("identifier =", "# identifier ="))
-    (result,) = build.build(repo, out_dir=tmp_path)
-    assert not result.ok and result.container is None
+    (report,) = build_records(repo, out_dir=tmp_path)
+    assert not report.ok and report.container is None
 
 
 def test_build_fails_on_a_validation_error(repo: Path, tmp_path: Path) -> None:
@@ -148,6 +151,6 @@ def test_build_fails_on_a_validation_error(repo: Path, tmp_path: Path) -> None:
             "[deck.product_ids]",
         )
     )
-    (result,) = build.build(repo, out_dir=tmp_path)
-    assert not result.ok
-    assert any(d.code == "bad-related-entry" for d in result.diagnostics)
+    (report,) = build_records(repo, out_dir=tmp_path)
+    assert not report.ok
+    assert any(d.code == "bad-related-entry" for d in report.diagnostics)

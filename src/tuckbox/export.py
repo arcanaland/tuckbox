@@ -15,7 +15,7 @@ from typing import Any
 
 type Toml = dict[str, Any]
 
-REF_MAJORS = [
+REFERENCE_MAJOR_NAMES = [
     "The Fool",
     "The Magician",
     "The High Priestess",
@@ -40,7 +40,12 @@ REF_MAJORS = [
     "The World",
 ]
 SUITS = ["wands", "cups", "swords", "pentacles"]
-REF_SUITS = {"wands": "Wands", "cups": "Cups", "swords": "Swords", "pentacles": "Pentacles"}
+REFERENCE_SUIT_NAMES = {
+    "wands": "Wands",
+    "cups": "Cups",
+    "swords": "Swords",
+    "pentacles": "Pentacles",
+}
 RANKS = [
     "ace",
     "two",
@@ -57,116 +62,144 @@ RANKS = [
     "queen",
     "king",
 ]
-REF_RANKS = {r: r.capitalize() for r in RANKS}
+REFERENCE_RANK_NAMES = {rank: rank.capitalize() for rank in RANKS}
 
 
-def load(p: Path) -> Toml:
-    with open(p, "rb") as f:
+def load_toml(path: Path) -> Toml:
+    with open(path, "rb") as f:
         return tomllib.load(f)
 
 
-def dig(d: object, *ks: str) -> object:
-    for k in ks:
-        if not isinstance(d, dict) or k not in d:
+def get_nested(table: object, *keys: str) -> object:
+    for key in keys:
+        if not isinstance(table, dict) or key not in table:
             return None
-        d = d[k]
-    return d
+        table = table[key]
+    return table
 
 
-def surrogate(root: Path, rel: str) -> Toml:
-    p = root / "surrogate" / f"{rel}.toml"
-    if not p.exists():
+def read_palette(deck_root: Path, surrogate_path: str) -> Toml:
+    path = deck_root / "surrogate" / f"{surrogate_path}.toml"
+    if not path.exists():
         return {"palette": None, "weights": None}
-    s = load(p)
-    return {"palette": s.get("palette"), "weights": s.get("palette_weights")}
+    surrogate = load_toml(path)
+    return {"palette": surrogate.get("palette"), "weights": surrogate.get("palette_weights")}
 
 
-def export(root: Path) -> Toml:
-    m = load(root / "deck.toml")
-    deck = m["deck"]
-    en = root / "names" / "en.toml"
-    names = load(en) if en.exists() else {}
-    cards_t = m.get("cards", {})
-    suits_t, ranks_t = m.get("suits", {}), m.get("ranks", {})
-    deck_tmpl = dig(m, "minor_arcana", "name_template")
+def export_deck(deck_root: Path) -> Toml:
+    manifest = load_toml(deck_root / "deck.toml")
+    deck = manifest["deck"]
+    english_names_path = deck_root / "names" / "en.toml"
+    name_file = load_toml(english_names_path) if english_names_path.exists() else {}
+    cards_table = manifest.get("cards", {})
+    suits_table, ranks_table = manifest.get("suits", {}), manifest.get("ranks", {})
+    deck_name_template = get_nested(manifest, "minor_arcana", "name_template")
 
-    def card_name(key: str, group: str, a: str, b: str | None = None) -> tuple[str, str]:
+    def resolve_card_name(
+        key: str, group: str, first: str, second: str | None = None
+    ) -> tuple[str, str]:
         # DECK.md §7.3: the manifest's own words, then the name file, then composition or
         # reference.
-        explicit = dig(cards_t, key, "name")
-        if explicit:
-            return str(explicit), "manifest"
-        nf = (
-            dig(names, "name", "card", group, a)
-            if b is None
-            else dig(names, "name", "card", group, a, b)
+        explicit_name = get_nested(cards_table, key, "name")
+        if explicit_name:
+            return str(explicit_name), "manifest"
+        name_file_name = (
+            get_nested(name_file, "name", "card", group, first)
+            if second is None
+            else get_nested(name_file, "name", "card", group, first, second)
         )
-        if nf:
-            return str(nf), "names/en.toml"
+        if name_file_name:
+            return str(name_file_name), "names/en.toml"
         if group == "major_arcana":
             return (
-                (REF_MAJORS[int(a)], "reference") if a.isdigit() and int(a) < 22 else (a, "key")
+                (REFERENCE_MAJOR_NAMES[int(first)], "reference")
+                if first.isdigit() and int(first) < 22
+                else (first, "key")
             )
-        assert b is not None
-        suit = str(dig(suits_t, a, "name") or REF_SUITS[a])
-        rank = str(dig(ranks_t, b, "name") or REF_RANKS[b])
-        tmpl = str(dig(suits_t, a, "name_template") or deck_tmpl or "{rank} of {suit}")
-        return tmpl.replace("{rank}", rank).replace("{suit}", suit), "composed"
+        assert second is not None
+        suit = str(get_nested(suits_table, first, "name") or REFERENCE_SUIT_NAMES[first])
+        rank = str(get_nested(ranks_table, second, "name") or REFERENCE_RANK_NAMES[second])
+        name_template = str(
+            get_nested(suits_table, first, "name_template")
+            or deck_name_template
+            or "{rank} of {suit}"
+        )
+        return name_template.replace("{rank}", rank).replace("{suit}", suit), "composed"
 
-    def card(key: str, group: str, a: str, b: str | None = None) -> Toml:
-        name, src = card_name(key, group, a, b)
-        rel = f"major_arcana/{a}" if b is None else f"minor_arcana/{a}/{b}"
-        c = {"key": key, "name": name, "name_source": src, **surrogate(root, rel)}
-        num = dig(cards_t, key, "number")
-        if num is None and group == "major_arcana" and a.isdigit():
-            num = int(a)
-        c["number"] = num
-        if dig(cards_t, key, "unnumbered"):
-            c["unnumbered"] = True
-        rating = dig(cards_t, key, "content_rating", "oars-1.1")
+    def export_card(key: str, group: str, first: str, second: str | None = None) -> Toml:
+        name, name_source = resolve_card_name(key, group, first, second)
+        surrogate_path = (
+            f"major_arcana/{first}" if second is None else f"minor_arcana/{first}/{second}"
+        )
+        exported_card = {
+            "key": key,
+            "name": name,
+            "name_source": name_source,
+            **read_palette(deck_root, surrogate_path),
+        }
+        number = get_nested(cards_table, key, "number")
+        if number is None and group == "major_arcana" and first.isdigit():
+            number = int(first)
+        exported_card["number"] = number
+        if get_nested(cards_table, key, "unnumbered"):
+            exported_card["unnumbered"] = True
+        rating = get_nested(cards_table, key, "content_rating", "oars-1.1")
         if rating:
-            c["content_rating"] = rating
-        return c
+            exported_card["content_rating"] = rating
+        return exported_card
 
-    majors = [card(f"major_arcana.{i:02d}", "major_arcana", f"{i:02d}") for i in range(22)]
-    extra = sorted(
+    majors = [
+        export_card(f"major_arcana.{i:02d}", "major_arcana", f"{i:02d}") for i in range(22)
+    ]
+    extra_majors = sorted(
         p.stem
-        for p in (root / "surrogate" / "major_arcana").glob("*.toml")
+        for p in (deck_root / "surrogate" / "major_arcana").glob("*.toml")
         if not (p.stem.isdigit() and int(p.stem) < 22)
     )
-    for k in extra:
-        majors.append({**card(f"major_arcana.{k}", "major_arcana", k), "extra": True})
+    for key in extra_majors:
+        majors.append(
+            {**export_card(f"major_arcana.{key}", "major_arcana", key), "extra": True}
+        )
 
     sections: list[Toml] = [{"key": "major_arcana", "title": "Major Arcana", "cards": majors}]
-    for s in SUITS:
+    for suit in SUITS:
         sections.append(
             {
-                "key": s,
-                "title": dig(suits_t, s, "name") or REF_SUITS[s],
-                "cards": [card(f"minor_arcana.{s}.{r}", "minor_arcana", s, r) for r in RANKS],
+                "key": suit,
+                "title": get_nested(suits_table, suit, "name") or REFERENCE_SUIT_NAMES[suit],
+                "cards": [
+                    export_card(f"minor_arcana.{suit}.{rank}", "minor_arcana", suit, rank)
+                    for rank in RANKS
+                ],
             }
         )
 
     backs: list[Toml] = []
-    for p in sorted((root / "surrogate" / "card_backs").glob("*.toml")):
+    for p in sorted((deck_root / "surrogate" / "card_backs").glob("*.toml")):
         backs.append(
             {
                 "key": f"card_backs.{p.stem}",
                 "name": p.stem,
-                **surrogate(root, f"card_backs/{p.stem}"),
-                "reversible": dig(m, "card_backs", "designs", p.stem, "reversible"),
+                **read_palette(deck_root, f"card_backs/{p.stem}"),
+                "reversible": get_nested(
+                    manifest, "card_backs", "designs", p.stem, "reversible"
+                ),
             }
         )
 
-    rel = deck.get("related", [])
-    pattern = next((r["target"] for r in rel if r.get("rel") == "pattern"), None)
-    surrogate_for = next((r["target"] for r in rel if r.get("rel") == "surrogate_for"), None)
-    buy = next((k["url"] for k in deck.get("links", []) if k.get("rel") == "buy"), None)
-    ident = deck["identifier"]
+    related = deck.get("related", [])
+    pattern = next((r["target"] for r in related if r.get("rel") == "pattern"), None)
+    surrogate_for = next(
+        (r["target"] for r in related if r.get("rel") == "surrogate_for"), None
+    )
+    buy = next(
+        (link["url"] for link in deck.get("links", []) if link.get("rel") == "buy"), None
+    )
+    identifier = deck["identifier"]
     return {
-        "slug": root.name,
-        "id": ident.rsplit("/", 1)[-1],
-        "identifier": ident,
+        "slug": deck_root.name,
+        "id": identifier.rsplit("/", 1)[-1],
+        "identifier": identifier,
         # Approach A: the export names the package and nothing more. Resolving it to artwork is
         # the site's job, from a reference-decks checkout read in place.
         "surrogate_for": surrogate_for,
@@ -190,26 +223,30 @@ def export(root: Path) -> Toml:
             "pips": deck.get("pips"),
         },
         "product_ids": deck.get("product_ids", {}),
-        "content_rating": dig(deck, "content_rating", "oars-1.1") or {},
+        "content_rating": get_nested(deck, "content_rating", "oars-1.1") or {},
         "buy": buy,
         "sections": sections,
         "backs": backs,
     }
 
 
-def write(decks: list[Path], out: Path) -> list[Toml]:
-    """Export each surrogate deck root in `decks` to `out`; return the exports."""
+def write_exports(deck_roots: list[Path], out: Path) -> list[Toml]:
+    """Export each surrogate deck root in `deck_roots` to `out`; return the exports."""
     out.mkdir(parents=True, exist_ok=True)
-    done: list[Toml] = []
-    for root in decks:
-        d = export(root.resolve())
-        (out / f"{d['slug']}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
-        done.append(d)
+    exported_decks: list[Toml] = []
+    for deck_root in deck_roots:
+        exported = export_deck(deck_root.resolve())
+        (out / f"{exported['slug']}.json").write_text(
+            json.dumps(exported, indent=1, ensure_ascii=False)
+        )
+        exported_decks.append(exported)
     (out / "decks.js").write_text(
-        "window.DECKS = " + json.dumps(done, ensure_ascii=False) + ";\n"
+        "window.DECKS = " + json.dumps(exported_decks, ensure_ascii=False) + ";\n"
     )
-    return done
+    return exported_decks
 
 
-def missing_palettes(d: Toml) -> int:
-    return sum(c["palette"] is None for s in d["sections"] for c in s["cards"])
+def count_missing_palettes(exported: Toml) -> int:
+    return sum(
+        card["palette"] is None for section in exported["sections"] for card in section["cards"]
+    )

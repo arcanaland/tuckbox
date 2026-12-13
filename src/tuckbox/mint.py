@@ -11,14 +11,15 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from tuckbox.records import REALM, SEGMENT, record_dir
+from tuckbox.records import REALM, SEGMENT_PATTERN, record_directory
 
 
-class NameTaken(Exception):
+class UrlNameTaken(Exception):
     """Raised when every candidate URL name is taken or reserved. Nothing has been written."""
 
 
-SKELETON = """\
+# TODO: let's make this a toml file somewhere else
+DECK_TOML_SKELETON = """\
 [deck]
 schema_version = "2.0"
 name = {name}
@@ -43,89 +44,97 @@ redistribution = "none"
 """
 
 
-def slug(text: str) -> str:
+def slugify(text: str) -> str:
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c)).lower()
     out: list[str] = []
-    dash = False
+    after_dash = False
     for c in text:
         if c.isascii() and c.isalnum():
             out.append(c)
-            dash = False
-        elif not dash:
+            after_dash = False
+        elif not after_dash:
             out.append("-")
-            dash = True
+            after_dash = True
     return "".join(out).strip("-")
 
 
-def candidates(title: str, year: str | None = None, publisher: str | None = None) -> list[str]:
-    base = slug(title)
-    if not base:
+def url_name_candidates(
+    title: str, year: str | None = None, publisher: str | None = None
+) -> list[str]:
+    title_slug = slugify(title)
+    if not title_slug:
         return []
-    names = [base]
+    names = [title_slug]
     if year is not None:
-        names.append(f"{base}-{slug(year)}")
+        names.append(f"{title_slug}-{slugify(year)}")
     if publisher is not None:
-        names.append(f"{names[-1]}-{slug(publisher)}")
+        names.append(f"{names[-1]}-{slugify(publisher)}")
     return names
 
 
-def taken(root: Path) -> set[str]:
+def taken_url_names(root: Path) -> set[str]:
     with open(root / "decks.toml", "rb") as f:
         data = tomllib.load(f)
     reserved = {str(r) for r in data.get("reserved", [])}
     return reserved | {str(e["name"]) for e in data.get("deck", [])}
 
 
-def toml_str(s: str) -> str:
+def toml_string_literal(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def new(
+def mint_record(
     root: Path,
     title: str,
     year: str | None = None,
     publisher: str | None = None,
     today: datetime.date | None = None,
+    # TODO: make this a type
 ) -> tuple[str, str, Path]:
     """Write the record and its decks.toml entry; return (uuid, url name, record dir)."""
-    used = taken(root)
-    name = next(
+    taken_names = taken_url_names(root)
+    url_name = next(
         (
             n
-            for n in candidates(title, year, publisher)
-            if SEGMENT.fullmatch(n) and n not in used
+            for n in url_name_candidates(title, year, publisher)
+            if SEGMENT_PATTERN.fullmatch(n) and n not in taken_names
         ),
         None,
     )
-    if name is None:
-        tried = ", ".join(candidates(title, year, publisher)) or "(nothing usable)"
-        raise NameTaken(
+    if url_name is None:
+        tried = ", ".join(url_name_candidates(title, year, publisher)) or "(nothing usable)"
+        raise UrlNameTaken(
             f"every URL name is taken or reserved: {tried}. "
             "Pass a year and a publisher, or choose a name by hand."
         )
     while True:
         uid = str(uuid.uuid4())
-        rdir = record_dir(root, uid)
-        if not rdir.exists():
+        record_path = record_directory(root, uid)
+        if not record_path.exists():
             break
 
     published: list[str] = []
     if year is not None:
-        published.append(f"published_date = {toml_str(year)}")
+        published.append(f"published_date = {toml_string_literal(year)}")
     if publisher is not None:
-        published.append(f"publisher = {toml_str(publisher)}")
-    rdir.mkdir(parents=True)
-    (rdir / "deck.toml").write_text(
-        SKELETON.format(
-            name=toml_str(title), realm=REALM, uid=uid, published="\n".join(published)
+        published.append(f"publisher = {toml_string_literal(publisher)}")
+    record_path.mkdir(parents=True)
+    (record_path / "deck.toml").write_text(
+        DECK_TOML_SKELETON.format(
+            name=toml_string_literal(title),
+            realm=REALM,
+            uid=uid,
+            published="\n".join(published),
         )
     )
 
-    table = root / "decks.toml"
-    text = table.read_text()
+    decks_table = root / "decks.toml"
+    text = decks_table.read_text()
     if not text.endswith("\n"):
         text += "\n"
     added = (today or datetime.date.today()).isoformat()
-    table.write_text(text + f'\n[[deck]]\nname = "{name}"\nid = "{uid}"\nadded = {added}\n')
-    return uid, name, rdir
+    decks_table.write_text(
+        text + f'\n[[deck]]\nname = "{url_name}"\nid = "{uid}"\nadded = {added}\n'
+    )
+    return uid, url_name, record_path
