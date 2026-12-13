@@ -2,7 +2,6 @@ alias reuse := lint-reuse
 
 default: check
 
-# Every gate: the records, lint, then tests
 check: records lint test
 
 # Check the records and the two tables
@@ -12,7 +11,6 @@ records:
 test:
     uv run --frozen pytest -q
 
-# Rewrite Python, TOML and Markdown in place
 fmt:
     uv run --frozen ruff format
     uv run --frozen tombi format
@@ -28,15 +26,15 @@ lint:
     uv run --frozen rumdl check .
     ./scripts/slop-guard.sh
 
-# Add a new record: just new "Deck Name" [year] [publisher]
+# Add a new database record
 new name year="" publisher="":
     uv run --frozen tuckbox new "{{name}}" "{{year}}" "{{publisher}}"
 
-# Stamp, pack and validate records into build/ (default: all)
+# Build and package records into build/ (default: all records)
 build *uuids:
     uv run --frozen tuckbox build {{uuids}}
 
-# Replace a record's palettes with libarcana's, extracted from a deck package's images
+# Generate a surrogate deck from an actual deck
 surrogate package uuid:
     uv run --frozen tuckbox surrogate "{{package}}" {{uuid}}
 
