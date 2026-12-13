@@ -1,4 +1,3 @@
-# A record that passes every check: tools/tests/test_check.py mutates copies of it.
 [deck]
 schema_version = "2.0"
 name = "The Example Tarot"

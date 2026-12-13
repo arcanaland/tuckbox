@@ -11,7 +11,7 @@ MERGED_UID = "22222222-2222-4222-8222-222222222222"
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A copy of the passing fixture, not a git work tree."""
+    """A copy of the passing fixture."""
     root = tmp_path / "repo"
     shutil.copytree(GOOD, root)
     return root

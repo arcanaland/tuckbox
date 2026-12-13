@@ -1,12 +1,4 @@
-"""The record checks: everything about the source tree that a pull request can get wrong.
-
-`check_repository` returns one Failure per problem. It reads the source tree only. Validating
-the built package against DECK.md §10.4 is `build_records`'s job, because a source `deck.toml`
-has no `version`.
-
-The two tables must only append to `base` (default: the first of `records.BASE_REFS`). Where
-there's no such ref, or the file isn't in it, the append-only check passes.
-"""
+"""Validate records in the database"""
 
 import datetime
 import os
@@ -29,11 +21,8 @@ from tuckbox.records import (
 
 type Toml = dict[str, Any]
 
-# No artwork at any size. Extensions are matched case-insensitively.
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg", ".ansi"}
-# DECK.md §6.7.1's image roots other than surrogate/, matched as any path segment.
 IMAGE_ROOT_PATTERN = re.compile(r"scalable|h[0-9]+|ansi[0-9]+")
-# Walked when the root isn't a git work tree (the tests); in a work tree, .gitignore decides.
 SKIPPED_DIRECTORIES = {
     ".git",
     "WIP",
@@ -73,7 +62,6 @@ class RecordChecker:
         self.failures.append(Failure(str(path), rule, message))
 
     def load_toml(self, rel: str) -> Toml | None:
-        """Parse a TOML file under the root, or record a parse failure and return None."""
         try:
             with open(self.root / rel, "rb") as f:
                 return tomllib.load(f)
@@ -81,25 +69,28 @@ class RecordChecker:
             self.add_failure(rel, "missing", "file not found")
         except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
             self.add_failure(rel, "toml", str(e))
+
         return None
 
     # ---- the file list -------------------------------------------------------------------
 
     def list_files(self) -> list[str]:
-        """Every file a commit could contain: tracked plus untracked-but-not-ignored."""
         ls_files = run_git(
             self.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"
         )
+
         if ls_files.returncode == 0:
             # A file deleted from the work tree but still in the index isn't there to check.
             return sorted(
                 p for p in ls_files.stdout.split("\0") if p and (self.root / p).exists()
             )
+
         found: list[str] = []
         for dirpath, dirnames, filenames in os.walk(self.root):
             dirnames[:] = [d for d in dirnames if d not in SKIPPED_DIRECTORIES]
             rel = Path(dirpath).relative_to(self.root)
             found += [(rel / f).as_posix() for f in filenames]
+
         return sorted(found)
 
     # ---- no images ----------------------------------------------------------------------
@@ -109,34 +100,37 @@ class RecordChecker:
             p = Path(f)
             if p.suffix.lower() in IMAGE_EXTENSIONS:
                 self.add_failure(
-                    f, "image", f"image file ({p.suffix}) in the tree; records carry no artwork"
+                    f, "image", f"image file ({p.suffix}) found"
                 )
             elif any(IMAGE_ROOT_PATTERN.fullmatch(part) for part in p.parts[:-1]):
                 image_root = next(
                     part for part in p.parts[:-1] if IMAGE_ROOT_PATTERN.fullmatch(part)
                 )
+
                 self.add_failure(
                     f,
                     "image",
-                    f"inside an image root '{image_root}/' (DECK.md §6.7.1); "
-                    "records carry no artwork",
+                    f"inside an image root '{image_root}/'"
                 )
 
     # ---- records/ ----------------------------------------------------------------------------
 
     def collect_records(self, files: Iterable[str]) -> dict[str, str]:
-        """Map uuid -> record dir (relative), failing every path that isn't a record's own."""
+        """Map uuid -> record dir (relative)."""
         records: dict[str, str] = {}
         for f in files:
             parts = Path(f).parts
             if parts[0] != "records":
                 continue
+
             if len(parts) < 4:
                 self.add_failure(
                     f, "layout", "a file under records/ must be in records/<xx>/<uuid>/"
                 )
                 continue
+
             shard, uid = parts[1], parts[2]
+
             if (
                 not SHARD_PATTERN.fullmatch(shard)
                 or not UUID_V4_PATTERN.fullmatch(uid)
