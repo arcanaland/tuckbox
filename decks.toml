@@ -24,3 +24,8 @@ added = 2026-12-13
 name = "ascii-tarot"
 id = "bd6c1a73-1721-4930-9aed-a4750c0832c7"
 added = 2026-12-13
+
+[[deck]]
+name = "this-might-hurt-tarot"
+id = "a8d6c273-3d43-4767-b7ba-a0a298b3461f"
+added = 2026-12-13
