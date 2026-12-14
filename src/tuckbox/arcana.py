@@ -45,8 +45,12 @@ class SurrogateSourceError(Exception):
 
 @dataclass
 class SurrogateReport:
-    written: int = 0
+    labels: list[str] = field(default_factory=list)  # what got a surrogate file
     skipped: list[str] = field(default_factory=list)
+
+    @property
+    def written(self) -> int:
+        return len(self.labels)
 
 
 def _smallest_raster_image(images: list[arcana.card_image]) -> Path | None:
@@ -84,7 +88,10 @@ def generate_surrogates(
     package: Path, record: Path, expect_identifier: str | None = None
 ) -> SurrogateReport:
     """Generate palettes for a package"""
-    deck = arcana.load_deck(package)
+    try:
+        deck = arcana.load_deck(package)
+    except arcana.deck_error as e:
+        raise SurrogateSourceError(f"{package}: {e}") from e
     metadata = deck.metadata
 
     if metadata.derivation == arcana.sharing_terms.none:
@@ -122,7 +129,7 @@ def generate_surrogates(
                 arcana.write_card_surrogate(
                     staging_dir, card.id, _surrogate_from_image(path), variant
                 )
-                report.written += 1
+                report.labels.append(label)
 
         for back in deck.card_backs:
             path = _smallest_card_back_image(package, back.id)
@@ -132,7 +139,7 @@ def generate_surrogates(
                 continue
 
             arcana.write_card_back_surrogate(staging_dir, back.id, _surrogate_from_image(path))
-            report.written += 1
+            report.labels.append(f"card_backs.{back.id}")
 
         surrogate_dir = record / "surrogate"
         if surrogate_dir.exists():

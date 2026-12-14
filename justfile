@@ -26,9 +26,13 @@ lint:
     uv run --frozen rumdl check .
     ./scripts/slop-guard.sh
 
-# Add a new database record
-new name year="" publisher="":
-    uv run --frozen tuckbox new "{{name}}" "{{year}}" "{{publisher}}"
+# Add a new record from a deck you have: its facts, and palettes from its images
+new deck swatches="":
+    uv run --frozen tuckbox new "{{deck}}" {{ if swatches != "" { "--swatches '" + swatches + "'" } else { "" } }}
+
+# Add a new record for a deck you have no package of, from a skeleton
+new-title title:
+    uv run --frozen tuckbox new --title "{{title}}"
 
 # Build and package records into build/ (default: all records)
 build *uuids:

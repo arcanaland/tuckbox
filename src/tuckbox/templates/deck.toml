@@ -4,8 +4,6 @@ name = "$name"
 identifier = "$realm/deck/$uid"
 derivation = "surrogate"
 redistribution = "none"
-published_date = "$published_date"
-publisher = "$publisher"
 
 # Replace with the artwork's copyright status, such as
 # "https://rightsstatements.org/vocab/InC/1.0/" for a deck in copyright.

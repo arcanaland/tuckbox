@@ -60,29 +60,30 @@ def test_new_writes_record_and_name(repo: Path) -> None:
 
 
 def test_new_fills_and_escapes_the_template(repo: Path) -> None:
-    title, publisher = 'The "Quoted" \\ Tarot', "Example Press"
-    minted = mint_record(repo, title, "1990", publisher)
-    deck = tomllib.loads((minted.directory / "deck.toml").read_text())["deck"]
-    assert deck["name"] == title
-    assert deck["published_date"] == "1990"
-    assert deck["publisher"] == publisher
-
-
-def test_new_leaves_out_what_was_not_given(repo: Path) -> None:
-    text = (mint_record(repo, "Fresh Deck").directory / "deck.toml").read_text()
+    title = 'The "Quoted" \\ Tarot'
+    text = (mint_record(repo, title).directory / "deck.toml").read_text()
     assert "$" not in text
-    assert "published_date" not in text
-    assert "publisher" not in text
+    assert tomllib.loads(text)["deck"]["name"] == title
 
 
 def test_new_suffixes_on_clash(repo: Path) -> None:
     def mint() -> str:
-        return mint_record(repo, "Example Tarot", "2020", "Example Press").url_name
+        return mint_record(
+            repo, "Example Tarot", year="2020", publisher="Example Press"
+        ).url_name
 
     assert mint() == "example-tarot-2020"
     assert mint() == "example-tarot-2020-example-press"
+    with pytest.raises(UrlNameTaken, match="--url-name"):
+        mint()
+    assert mint_record(repo, "Example Tarot", url_name="example-tarot-2").url_name == (
+        "example-tarot-2"
+    )
+
+
+def test_new_refuses_a_bad_url_name(repo: Path) -> None:
     with pytest.raises(UrlNameTaken):
-        mint_record(repo, "Example Tarot", "2020", "Example Press")
+        mint_record(repo, "Example Tarot", url_name="Example Tarot")
 
 
 def test_new_refuses_reserved_and_empty(repo: Path) -> None:

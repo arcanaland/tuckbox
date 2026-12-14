@@ -8,42 +8,9 @@ from pathlib import Path
 
 import pytest
 from conftest import UID
-from PIL import Image
 
 from tuckbox.arcana import SurrogateSourceError, generate_surrogates
 from tuckbox.cli import app
-
-PACKAGE_ID = "land.arcana/deck/example"
-
-
-def draw(path: Path, height: int, split: float = 0.75) -> None:
-    """A card `height` px tall: the top `split` of it red, the rest blue."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    width = max(1, height * 3 // 5)
-    image = Image.new("RGBA", (width, height), (200, 30, 30, 255))
-    image.paste((30, 30, 200, 255), (0, round(height * split), width, height))
-    image.save(path)
-
-
-@pytest.fixture
-def package(tmp_path: Path) -> Path:
-    root = tmp_path / "package"
-    root.mkdir()
-    (root / "deck.toml").write_text(
-        "[deck]\n"
-        'schema_version = "2.0"\n'
-        'name = "Example"\n'
-        f'identifier = "{PACKAGE_ID}"\n'
-        'version = "1"\n'
-        'derivation = "full"\n'
-    )
-    draw(root / "h40/major_arcana/00.png", 40)
-    draw(root / "h20/major_arcana/00.png", 20)
-    draw(root / "h40/major_arcana/01.png", 40)
-    draw(root / "h40/card_backs/default.png", 40, split=0.5)
-    (root / "scalable/major_arcana").mkdir(parents=True)
-    (root / "scalable/major_arcana/02.svg").write_text("<svg/>")
-    return root
 
 
 def record(repo: Path) -> Path:
