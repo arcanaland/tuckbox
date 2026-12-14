@@ -11,10 +11,14 @@ Related projects:
 
 ## Usage
 
-How to add a new tarot deck:
+How to add a new tarot deck from a [Tarot Canvas](https://docs.arcana.land/tarot-canvas)-compatible deck or .tarotdeck file:
 
 ```bash
-tuckbox new "My Tarot Deck"
+# Generate a new record for your deck
+$ tuckbox new "My Tarot Deck"
+$ tuckbox new /path/to/deck --swatches owned
+records/65/65526734-9d22-43e4-ad58-b0c858621238/deck.toml
+decks.arcana.land/my-tarot-deck -> 65526734-9d22-43e4-ad58-b0c858621238
 ```
 
 ## Notice to Rights Holders

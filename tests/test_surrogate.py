@@ -7,43 +7,10 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from conftest import UID
-from PIL import Image
+from conftest import PACKAGE_ID, UID
 
 from tuckbox.arcana import SurrogateSourceError, generate_surrogates
 from tuckbox.cli import app
-
-PACKAGE_ID = "land.arcana/deck/example"
-
-
-def draw(path: Path, height: int, split: float = 0.75) -> None:
-    """A card `height` px tall: the top `split` of it red, the rest blue."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    width = max(1, height * 3 // 5)
-    image = Image.new("RGBA", (width, height), (200, 30, 30, 255))
-    image.paste((30, 30, 200, 255), (0, round(height * split), width, height))
-    image.save(path)
-
-
-@pytest.fixture
-def package(tmp_path: Path) -> Path:
-    root = tmp_path / "package"
-    root.mkdir()
-    (root / "deck.toml").write_text(
-        "[deck]\n"
-        'schema_version = "2.0"\n'
-        'name = "Example"\n'
-        f'identifier = "{PACKAGE_ID}"\n'
-        'version = "1"\n'
-        'derivation = "full"\n'
-    )
-    draw(root / "h40/major_arcana/00.png", 40)
-    draw(root / "h20/major_arcana/00.png", 20)
-    draw(root / "h40/major_arcana/01.png", 40)
-    draw(root / "h40/card_backs/default.png", 40, split=0.5)
-    (root / "scalable/major_arcana").mkdir(parents=True)
-    (root / "scalable/major_arcana/02.svg").write_text("<svg/>")
-    return root
 
 
 def record(repo: Path) -> Path:
@@ -76,7 +43,9 @@ def test_extract_replaces_the_old_surrogates(repo: Path, package: Path) -> None:
 
 def test_extract_refuses_derivation_none(repo: Path, package: Path) -> None:
     manifest = package / "deck.toml"
-    manifest.write_text(manifest.read_text().replace('"full"', '"none"'))
+    manifest.write_text(
+        manifest.read_text().replace('derivation = "full"', 'derivation = "none"')
+    )
     before = (record(repo) / "surrogate/major_arcana/00.toml").read_text()
     with pytest.raises(SurrogateSourceError, match="derivation"):
         generate_surrogates(package, record(repo))
@@ -117,7 +86,7 @@ def test_cli_surrogate_holds_an_open_package_record_to_its_package(
     )
     monkeypatch.chdir(repo)
     assert run("surrogate", str(package), UID) == 1
-    manifest.write_text(manifest.read_text().replace("deck/another", "deck/example"))
+    manifest.write_text(manifest.read_text().replace("land.arcana/deck/another", PACKAGE_ID))
     assert run("surrogate", str(package), UID) == 0
     assert run("check") == 0
 

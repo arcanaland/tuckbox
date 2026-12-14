@@ -3,8 +3,10 @@
 import re
 import shutil
 import tempfile
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import arcana_tarot as arcana
 
@@ -45,18 +47,55 @@ class SurrogateSourceError(Exception):
 
 @dataclass
 class SurrogateReport:
-    written: int = 0
+    labels: list[str] = field(default_factory=list)  # what got a surrogate file
     skipped: list[str] = field(default_factory=list)
 
+    @property
+    def written(self) -> int:
+        return len(self.labels)
 
-def _smallest_raster_image(images: list[arcana.card_image]) -> Path | None:
-    rasters = [i for i in images if i.kind == arcana.image_kind.raster and i.height is not None]
-    rasters = [i for i in rasters if i.path.suffix.lower() in RASTER_EXTENSIONS]
 
-    if not rasters:
+@dataclass(frozen=True)
+class Package:
+    """A deck package."""
+
+    path: Path
+    deck: arcana.deck
+    manifest: dict[str, Any]
+
+
+def load_package(path: Path) -> Package:
+    try:
+        deck = arcana.load_deck(path)
+    except arcana.deck_error as e:
+        raise SurrogateSourceError(f"{path}: {e}") from e
+
+    return Package(path, deck, tomllib.loads(deck.source_toml()))
+
+
+def always_declarable(ref: str) -> bool:
+    """Whether a [cards] entry is accepted with no file"""
+    if ":" in ref:  # a variant exists only by its file
+        return False
+
+    try:
+        card = arcana.card_id.parse(ref)
+    except arcana.deck_error:
+        return False
+
+    return not card.is_custom() and (not card.is_major() or int(card.number) <= 21)
+
+
+def _smallest_raster_image(card: arcana.card, variant: str | None) -> Path | None:
+    image = (
+        card.best_raster_for_height(1)
+        if variant is None
+        else card.best_raster_for_height(1, variant)
+    )
+    if image is None or image.path.suffix.lower() not in RASTER_EXTENSIONS:
         return None
 
-    return Path(min(rasters, key=lambda i: i.height or 0).path)
+    return Path(image.path)
 
 
 def _smallest_card_back_image(package: Path, design: str) -> Path | None:
@@ -81,10 +120,11 @@ def _surrogate_from_image(path: Path) -> arcana.surrogate_file:
 
 
 def generate_surrogates(
-    package: Path, record: Path, expect_identifier: str | None = None
+    package: Path | Package, record: Path, expect_identifier: str | None = None
 ) -> SurrogateReport:
     """Generate palettes for a package"""
-    deck = arcana.load_deck(package)
+    loaded = package if isinstance(package, Package) else load_package(package)
+    package, deck = loaded.path, loaded.deck
     metadata = deck.metadata
 
     if metadata.derivation == arcana.sharing_terms.none:
@@ -112,7 +152,7 @@ def generate_surrogates(
                 ]
 
                 label = card.canonical_id() + (f":{variant}" if variant is not None else "")
-                path = _smallest_raster_image(images)
+                path = _smallest_raster_image(card, variant)
 
                 if path is None:
                     if images:
@@ -122,7 +162,7 @@ def generate_surrogates(
                 arcana.write_card_surrogate(
                     staging_dir, card.id, _surrogate_from_image(path), variant
                 )
-                report.written += 1
+                report.labels.append(label)
 
         for back in deck.card_backs:
             path = _smallest_card_back_image(package, back.id)
@@ -132,7 +172,7 @@ def generate_surrogates(
                 continue
 
             arcana.write_card_back_surrogate(staging_dir, back.id, _surrogate_from_image(path))
-            report.written += 1
+            report.labels.append(f"card_backs.{back.id}")
 
         surrogate_dir = record / "surrogate"
         if surrogate_dir.exists():

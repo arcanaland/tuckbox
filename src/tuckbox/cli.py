@@ -7,10 +7,10 @@ from typing import Final
 
 import cyclopts
 
-from tuckbox.arcana import SurrogateSourceError, generate_surrogates
+from tuckbox.arcana import SurrogateReport, SurrogateSourceError, generate_surrogates
 from tuckbox.build import build_records
 from tuckbox.check import check_repository
-from tuckbox.mint import UrlNameTaken, mint_record
+from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package, mint_record
 from tuckbox.records import REALM, RepositoryNotFound, find_records, find_repository_root
 
 EXIT_OK: Final = 0
@@ -53,28 +53,61 @@ def check(*, base: str | None = None) -> int:
     return EXIT_OK
 
 
+def _print_surrogates(
+    root: Path, record_dir: Path, package: Path, report: SurrogateReport
+) -> None:
+    print(f"{_display_path(root, record_dir)}/surrogate: {report.written} files from {package}")
+    for label in report.skipped:
+        print(f"    skipped {label}: no raster image")
+
+
 @app.command
-def new(name: str, year: str | None = None, publisher: str | None = None, /) -> int:
-    """Add a new record to the database.
+def new(
+    deck: Path | None = None,
+    /,
+    *,
+    swatches: str | None = None,
+    title: str | None = None,
+    url_name: str | None = None,
+) -> int:
+    """Add a new record to the database from a deck you have.
 
     Parameters
     ----------
-    name
-        The deck's title
-    year
-        Year the deck was published
-    publisher
-        Publisher of the deck
+    deck
+        A deck directory or .tarotdeck file.
+    swatches
+        Where the palettes come from: "owned" (your own copy), "open" (an Arcana Land
+        package), "none" (no palettes), or the https:// page where the
+        rights holder published the images.
+    title
+        Instead of a deck, start a record with no package from a skeleton with this title.
+    url_name
+        The record's name in its decks.arcana.land URL.
     """
     root = _repository_root_or_exit()
+    if (deck is None) == (title is None):
+        print("new: give a deck, or --title for a deck you have no package of", file=sys.stderr)
+        return EXIT_USAGE
+    if title is not None and swatches is not None:
+        print("new: --swatches needs a deck to take palettes from", file=sys.stderr)
+        return EXIT_USAGE
+
+    report = None
     try:
-        minted = mint_record(root, name, year or None, publisher or None)
-    except UrlNameTaken as e:
+        if deck is not None:
+            made = mint_from_package(root, deck, swatches, url_name)
+            minted, report = made.minted, made.surrogates
+        else:
+            minted = mint_record(root, title or "", url_name=url_name)
+    except (UrlNameTaken, PackageError, SurrogateSourceError) as e:
         print(f"new: {e}", file=sys.stderr)
         return EXIT_FAILED
 
     print(f"{_display_path(root, minted.directory)}/deck.toml")
     print(f"decks.arcana.land/{minted.url_name} -> {minted.uid}")
+    if deck is not None and report is not None:
+        _print_surrogates(root, minted.directory, deck, report)
 
     return EXIT_OK
 
@@ -147,10 +180,7 @@ def surrogate(package: Path, record: str, /) -> int:
         print(f"surrogate: {e}", file=sys.stderr)
         return EXIT_FAILED
 
-    print(f"{_display_path(root, record_dir)}/surrogate: {report.written} files from {package}")
-
-    for label in report.skipped:
-        print(f"    skipped {label}: no raster image")
+    _print_surrogates(root, record_dir, package, report)
     if report.written and "swatch_source" not in app_table:
         print(f'    next step: set [app."{REALM}"].swatch_source in deck.toml')
 

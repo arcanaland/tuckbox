@@ -1,0 +1,55 @@
+[deck]
+schema_version = "2.0"
+name = "Standard Tarot"
+identifier = "standard.example/deck/standard-tarot"
+artist = "T. Spade"
+description = "The popular deck from Standard Playing Cards, Inc."
+version = "3.1"
+
+publisher = "Standard Playing Cards, Inc"
+published_date = "2021-05"
+attribution = "Art by T. Spade."
+license = "LicenseRef-Proprietary"
+license_files = ["LICENSE"]
+icon = "icon.png"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+aspect_ratio = 0.6
+tags = ["classic"]
+packager = "A. Hearts <ahearts@standard.example>"
+
+related = [
+    { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+    { rel = "companion", target = "standard.example/deck/standard-tarot-unpublished" },
+]
+
+links = [
+    { rel = "buy", url = "https://standard.example/buy" },
+    { rel = "source", url = "https://standard.example/scans" },
+]
+
+product_ids = { isbn = "978-0-00-000000-2" }
+
+[cards."major_arcana.extra"]
+number = "∞"
+alt_text = "Prose about the picture."
+
+[cards."major_arcana.missing"]
+number = "?"
+
+[cards."major_arcana.00"]
+content_rating = { "oars-1.1" = { sex_nudity = "mild" } }
+
+[card_backs]
+default = "default"
+
+[card_backs.designs.default]
+reversible = true
+description = "Prose about the back."
+
+[strings]
+source = "The packager's words."
+
+[app."standard.example"]
+anything = 1

@@ -1,20 +1,43 @@
 """Mint a new database record"""
 
 import datetime
+import shutil
+import tempfile
 import tomllib
 import unicodedata
 import uuid
-from collections.abc import Mapping
+import zipfile
+from collections.abc import Callable, Generator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 from string import Template
 
+from tuckbox.arcana import (
+    SurrogateReport,
+    always_declarable,
+    generate_surrogates,
+    load_package,
+)
+from tuckbox.manifest import Swatches, manifest_from_package
 from tuckbox.records import REALM, SEGMENT_PATTERN, record_directory
 
 
 class UrlNameTaken(Exception):
     """Raised when candidate URL name is taken or reserved."""
+
+
+class PackageError(Exception):
+    """Raised when a package can't make a record as asked. Nothing has been written."""
+
+
+OPEN_REALM = "land.arcana/"
+SWATCH_WORDS = {"owned": "packager-owned-copy", "open": "open-package", "none": "none"}
+SWATCH_USAGE = (
+    "--swatches owned, open, none, "
+    "or the https:// page where the rights holder published the images"
+)
 
 
 DECK_TOML_TEMPLATE = resources.files("tuckbox") / "templates" / "deck.toml"
@@ -73,41 +96,36 @@ def toml_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def fill_template(template: str, values: Mapping[str, str | None]) -> str:
+def fill_template(template: str, values: Mapping[str, str]) -> str:
     """Fill in the placeholders in the template."""
-    absent = {key for key, value in values.items() if value is None}
-    lines = (
-        line
-        for line in template.splitlines(keepends=True)
-        if absent.isdisjoint(Template(line).get_identifiers())
-    )
-    present = {key: toml_escape(value) for key, value in values.items() if value is not None}
-    return Template("".join(lines)).substitute(present)
+    return Template(template).substitute({k: toml_escape(v) for k, v in values.items()})
 
 
 def mint_record(
     root: Path,
     title: str,
+    *,
+    url_name: str | None = None,
     year: str | None = None,
     publisher: str | None = None,
     today: datetime.date | None = None,
+    manifest: Callable[[str], str] | None = None,
 ) -> MintedRecord:
     """Write the record and its decks.toml entry."""
-    taken_names = taken_url_names(root)
-    url_name = next(
-        (
-            n
-            for n in url_name_candidates(title, year, publisher)
-            if SEGMENT_PATTERN.fullmatch(n) and n not in taken_names
-        ),
-        None,
+    candidates = (
+        [url_name] if url_name is not None else url_name_candidates(title, year, publisher)
     )
 
-    if url_name is None:
-        tried = ", ".join(url_name_candidates(title, year, publisher)) or "(nothing usable)"
+    taken_names = taken_url_names(root)
+    chosen = next(
+        (n for n in candidates if SEGMENT_PATTERN.fullmatch(n) and n not in taken_names), None
+    )
+
+    if chosen is None:
+        tried = ", ".join(candidates) or "(nothing usable)"
         raise UrlNameTaken(
-            f"every name is taken or reserved: {tried}. "
-            "Pass a year and a publisher, or choose a name by hand."
+            f"no usable URL name: {tried} is taken, reserved or not a lowercase "
+            "a-z, 0-9 and - name. Choose one with --url-name."
         )
 
     while True:
@@ -117,16 +135,12 @@ def mint_record(
             break
 
     record_path.mkdir(parents=True)
-    values = {
-        "name": title,
-        "realm": REALM,
-        "uid": uid,
-        "published_date": year,
-        "publisher": publisher,
-    }
+    values = {"name": title, "realm": REALM, "uid": uid}
 
     (record_path / "deck.toml").write_text(
-        fill_template(DECK_TOML_TEMPLATE.read_text(), values)
+        manifest(uid)
+        if manifest is not None
+        else fill_template(DECK_TOML_TEMPLATE.read_text(), values)
     )
 
     decks_table = root / "decks.toml"
@@ -137,7 +151,103 @@ def mint_record(
 
     added = (today or datetime.date.today()).isoformat()
     decks_table.write_text(
-        text + f'\n[[deck]]\nname = "{url_name}"\nid = "{uid}"\nadded = {added}\n'
+        text + f'\n[[deck]]\nname = "{chosen}"\nid = "{uid}"\nadded = {added}\n'
     )
 
-    return MintedRecord(uid, url_name, record_path)
+    return MintedRecord(uid, chosen, record_path)
+
+
+def parse_swatches(value: str | None, identifier: str | None) -> Swatches:
+    """Read --swatches"""
+    if value is None:
+        if identifier is not None and identifier.startswith(OPEN_REALM):
+            return Swatches("open-package")
+        raise PackageError(f"declare where the palettes come from: {SWATCH_USAGE}")
+
+    if value.startswith("https://"):
+        return Swatches("rights-holder-published", value)
+
+    if value not in SWATCH_WORDS:
+        raise PackageError(f"unknown --swatches {value!r}: {SWATCH_USAGE}")
+
+    if value == "open" and identifier is None:
+        raise PackageError("--swatches open needs a package with an identifier")
+
+    return Swatches(SWATCH_WORDS[value])
+
+
+@contextmanager
+def open_package(path: Path) -> Generator[Path]:
+    """A package directory, or a .tarotdeck container unpacked into a temporary one."""
+    if path.is_dir():
+        yield path
+        return
+
+    if not zipfile.is_zipfile(path):
+        raise PackageError(f"{path} is neither a deck directory nor a .tarotdeck container")
+
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(path) as z:
+        z.extractall(tmp)  # zipfile drops ".." and absolute paths
+        yield Path(tmp)
+
+
+@dataclass(frozen=True)
+class PackageRecord:
+    minted: MintedRecord
+    surrogates: SurrogateReport | None  # None with --swatches none
+
+
+def _string_or_none(v: object) -> str | None:
+    return v if isinstance(v, str) and v else None
+
+
+def mint_from_package(
+    root: Path,
+    package: Path,
+    swatches: str | None,
+    url_name: str | None = None,
+    today: datetime.date | None = None,
+) -> PackageRecord:
+    """Mint a record from a package"""
+    with open_package(package) as pkg:
+        loaded = load_package(pkg)
+        source = loaded.manifest
+        deck = source.get("deck", {})
+        identifier = _string_or_none(deck.get("identifier"))
+        chosen = parse_swatches(swatches, identifier)
+        title = _string_or_none(deck.get("name"))
+
+        if title is None:
+            raise PackageError(f"{package}: deck.toml has no [deck].name")
+
+        published = _string_or_none(deck.get("published_date"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp)
+            report = None
+            if chosen.source != "none":
+                expect = identifier if chosen.source == "open-package" else None
+                report = generate_surrogates(loaded, staging, expect)
+                if not report.labels:
+                    raise PackageError(
+                        f"{package} has no raster images to take palettes from: "
+                        "pass --swatches none"
+                    )
+            written = set(report.labels) if report is not None else set()
+
+            minted = mint_record(
+                root,
+                title,
+                url_name=url_name,
+                year=published[:4] if published is not None else None,
+                publisher=_string_or_none(deck.get("publisher")),
+                today=today,
+                manifest=lambda uid: manifest_from_package(
+                    source, uid, chosen, written, always_declarable
+                ),
+            )
+
+            if (staging / "surrogate").is_dir():
+                shutil.copytree(staging / "surrogate", minted.directory / "surrogate")
+
+    return PackageRecord(minted, report)
