@@ -57,7 +57,7 @@ class SurrogateReport:
 
 @dataclass(frozen=True)
 class Package:
-    """A package loaded once: libarcana's deck, and its deck.toml as a table."""
+    """A deck package."""
 
     path: Path
     deck: arcana.deck
@@ -74,10 +74,10 @@ def load_package(path: Path) -> Package:
 
 
 def always_declarable(ref: str) -> bool:
-    """Whether a [cards] entry for `ref` is accepted with no file for it (DECK.md §4.3): a
-    standard minor arcanum, or major_arcana.00 to .21."""
+    """Whether a [cards] entry is accepted with no file"""
     if ":" in ref:  # a variant exists only by its file
         return False
+
     try:
         card = arcana.card_id.parse(ref)
     except arcana.deck_error:

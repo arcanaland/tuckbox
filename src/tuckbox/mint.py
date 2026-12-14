@@ -111,15 +111,11 @@ def mint_record(
     today: datetime.date | None = None,
     manifest: Callable[[str], str] | None = None,
 ) -> MintedRecord:
-    """Write the record and its decks.toml entry.
-
-    The URL name is `url_name` where given. Otherwise it's the title's slug, suffixed with
-    `year` and then `publisher` on a clash. `manifest` maps the new UUID to the record's
-    deck.toml. Default: the skeleton template.
-    """
+    """Write the record and its decks.toml entry."""
     candidates = (
         [url_name] if url_name is not None else url_name_candidates(title, year, publisher)
     )
+
     taken_names = taken_url_names(root)
     chosen = next(
         (n for n in candidates if SEGMENT_PATTERN.fullmatch(n) and n not in taken_names), None

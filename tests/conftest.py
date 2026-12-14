@@ -12,8 +12,7 @@ UID = "11111111-1111-4111-8111-111111111111"
 MERGED_UID = "22222222-2222-4222-8222-222222222222"
 PACKAGE_ID = "land.arcana/deck/example-tarot"
 
-# The package fixtures' images, drawn at test time so that the repository holds no image file
-# (no artwork in this tree). The h<N> root is the height. A card back is half red and half blue.
+# The package fixtures' image drawn at test time
 PACKAGE_IMAGES: dict[str, list[str]] = {
     "example-tarot": [
         "h40/major_arcana/00.png",
