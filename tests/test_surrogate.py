@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from conftest import UID
+from conftest import PACKAGE_ID, UID
 
 from tuckbox.arcana import SurrogateSourceError, generate_surrogates
 from tuckbox.cli import app
@@ -43,7 +43,9 @@ def test_extract_replaces_the_old_surrogates(repo: Path, package: Path) -> None:
 
 def test_extract_refuses_derivation_none(repo: Path, package: Path) -> None:
     manifest = package / "deck.toml"
-    manifest.write_text(manifest.read_text().replace('"full"', '"none"'))
+    manifest.write_text(
+        manifest.read_text().replace('derivation = "full"', 'derivation = "none"')
+    )
     before = (record(repo) / "surrogate/major_arcana/00.toml").read_text()
     with pytest.raises(SurrogateSourceError, match="derivation"):
         generate_surrogates(package, record(repo))
@@ -84,7 +86,7 @@ def test_cli_surrogate_holds_an_open_package_record_to_its_package(
     )
     monkeypatch.chdir(repo)
     assert run("surrogate", str(package), UID) == 1
-    manifest.write_text(manifest.read_text().replace("deck/another", "deck/example"))
+    manifest.write_text(manifest.read_text().replace("land.arcana/deck/another", PACKAGE_ID))
     assert run("surrogate", str(package), UID) == 0
     assert run("check") == 0
 

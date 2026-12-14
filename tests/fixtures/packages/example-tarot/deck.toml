@@ -1,0 +1,11 @@
+# Independent Artist: Pixie Harris's own deck, packaged in Arcana Land and shared under CC0.
+# It states no rights_status, so a record made from it has to ask for one.
+[deck]
+schema_version = "2.0"
+name = "Example Tarot"
+identifier = "land.arcana/deck/example-tarot"
+version = "1.0"
+artist = "Pixie Harris"
+license = "CC0-1.0"
+redistribution = "full"
+derivation = "full"

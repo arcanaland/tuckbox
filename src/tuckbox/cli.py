@@ -75,16 +75,15 @@ def new(
     Parameters
     ----------
     deck
-        A deck directory or .tarotdeck file. The record takes its facts, and palettes from
-        its images.
+        A deck directory or .tarotdeck file.
     swatches
         Where the palettes come from: "owned" (your own copy), "open" (an Arcana Land
-        package, the default for one), "none" (no palettes), or the https:// page where the
+        package), "none" (no palettes), or the https:// page where the
         rights holder published the images.
     title
-        Instead of a deck: start a record with no package from a skeleton with this title.
+        Instead of a deck, start a record with no package from a skeleton with this title.
     url_name
-        The record's name in its decks.arcana.land URL. Default: from the deck's name.
+        The record's name in its decks.arcana.land URL.
     """
     root = _repository_root_or_exit()
     if (deck is None) == (title is None):

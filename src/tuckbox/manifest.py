@@ -1,14 +1,9 @@
-"""Write a record's deck.toml from a source package's manifest.
-
-`record_manifest` decides what crosses from the package to the record and `dumps` writes it.
-Facts cross; prose, paths to artwork, the package's own identity and other people's tables
-don't.
-"""
+"""Write a deck.toml from a source package's manifest."""
 
 import datetime
 import json
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Final, cast
 
@@ -20,9 +15,10 @@ SWATCH_SOURCES: Final = (
     "open-package",
     "none",
 )
+
 RIGHTS_PLACEHOLDER: Final = "https://rightsstatements.org/vocab/CNE/1.0/"
 
-# [deck] keys copied from the package, in the order the record writes them.
+# [deck] keys copied from the package
 DECK_FACTS: Final = (
     "creator",
     "artist",
@@ -35,21 +31,13 @@ DECK_FACTS: Final = (
     "aspect_ratio",
     "card_size_mm",
 )
+
 DECK_FACTS_AFTER_LINKS: Final = ("tags", "content_rating", "origin")
 LINK_RELS: Final = frozenset({"homepage", "buy", "artist", "publisher"})
 CARD_DROPPED: Final = frozenset({"image", "alt_text"})
 BACK_DROPPED: Final = frozenset({"image", "alt_text", "description"})
 STRUCTURE_TABLES: Final = ("suits", "ranks", "minor_arcana", "excluded_cards")
 
-STANDARD_SUITS: Final = ("wands", "cups", "swords", "pentacles")
-STANDARD_RANKS: Final = (
-    *("ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"),
-    *("page", "knight", "queen", "king"),
-)
-STANDARD_SLOTS: Final = frozenset(
-    [f"major_arcana.{n:02d}" for n in range(22)]
-    + [f"minor_arcana.{s}.{r}" for s in STANDARD_SUITS for r in STANDARD_RANKS]
-)
 
 BARE_KEY = re.compile(r"[A-Za-z0-9_-]+")
 
@@ -60,7 +48,7 @@ type Value = (
 
 @dataclass(frozen=True)
 class Swatches:
-    """Where the record's palettes come from: one of SWATCH_SOURCES, and a URL for one."""
+    """Where the record's palettes come from."""
 
     source: str
     url: str | None = None
@@ -68,7 +56,7 @@ class Swatches:
 
 @dataclass
 class Section:
-    """One TOML table: its header path, its values, and comments to put above some keys."""
+    """One TOML table."""
 
     path: tuple[str, ...]
     values: dict[str, Value]
@@ -86,21 +74,23 @@ def _string(s: str) -> str:
 
 
 def _inline(v: Value) -> str:
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, str):
-        return _string(v)
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
-        return {"inf": "inf", "-inf": "-inf", "nan": "nan"}.get(repr(v), repr(v))
-    if isinstance(v, datetime.date | datetime.time):
-        return v.isoformat()
-    if isinstance(v, list):
-        return "[" + ", ".join(_inline(x) for x in v) + "]"
-    if not v:
-        return "{}"
-    return "{ " + ", ".join(f"{_key(k)} = {_inline(x)}" for k, x in v.items()) + " }"
+    match v:
+        case bool():  # before int: a bool is an int
+            return "true" if v else "false"
+        case str():
+            return _string(v)
+        case int():
+            return str(v)
+        case float():
+            return {"inf": "inf", "-inf": "-inf", "nan": "nan"}.get(repr(v), repr(v))
+        case datetime.date() | datetime.time():
+            return v.isoformat()
+        case list():
+            return "[" + ", ".join(_inline(x) for x in v) + "]"
+        case {}:  # matches any mapping, so the empty check comes inside
+            if not v:
+                return "{}"
+            return "{ " + ", ".join(f"{_key(k)} = {_inline(x)}" for k, x in v.items()) + " }"
 
 
 def dumps(sections: Iterable[Section], header: Iterable[str] = ()) -> str:
@@ -121,21 +111,37 @@ def _without(table: Mapping[str, Value], dropped: frozenset[str]) -> dict[str, V
 
 
 def _table(v: object) -> dict[str, Value]:
-    return cast(dict[str, Value], v) if isinstance(v, dict) else {}
+    match v:
+        case dict():
+            return cast(dict[str, Value], v)
+        case _:
+            return {}
 
 
 def _list(v: object) -> list[Value]:
-    return cast(list[Value], v) if isinstance(v, list) else []
+    match v:
+        case list():
+            return cast(list[Value], v)
+        case _:
+            return []
 
 
-def record_manifest(
-    source: Mapping[str, object], uid: str, swatches: Swatches, written: set[str]
+def _has_rel(entry: Value, rels: frozenset[str]) -> bool:
+    match entry:
+        case {"rel": str(rel)}:
+            return rel in rels
+        case _:
+            return False
+
+
+def manifest_from_package(
+    source: Mapping[str, object],
+    uid: str,
+    swatches: Swatches,
+    written: set[str],
+    always_declarable: Callable[[str], bool],
 ) -> str:
-    """The record's deck.toml for the package whose parsed deck.toml is `source`.
-
-    `written` holds the labels of the surrogate files the record has, as
-    `SurrogateReport.labels` gives them.
-    """
+    """Create a deck.toml file from a source deck"""
     src = _table(source.get("deck"))
     deck: dict[str, Value] = {
         "schema_version": "2.0",
@@ -143,28 +149,25 @@ def record_manifest(
         "identifier": deck_identifier(uid),
         "license": "CC0-1.0",
     }
+
     for k in DECK_FACTS:
         if k in src:
             deck[k] = src[k]
+
     deck.setdefault("rights_status", RIGHTS_PLACEHOLDER)
     deck["redistribution"] = "none"
     deck["derivation"] = "surrogate"
 
     related: list[Value] = [
-        r
-        for r in _list(src.get("related"))
-        if isinstance(r, dict) and r.get("rel") == "pattern"
+        r for r in _list(src.get("related")) if _has_rel(r, frozenset({"pattern"}))
     ]
     if swatches.source == "open-package":
         related.append({"rel": "surrogate_for", "target": str(src.get("identifier", ""))})
+
     if related:
         deck["related"] = related
 
-    links: list[Value] = [
-        lk
-        for lk in _list(src.get("links"))
-        if isinstance(lk, dict) and lk.get("rel") in LINK_RELS
-    ]
+    links: list[Value] = [lk for lk in _list(src.get("links")) if _has_rel(lk, LINK_RELS)]
     if links:
         deck["links"] = links
 
@@ -192,13 +195,16 @@ def record_manifest(
         ]
 
     for ref, entry in _table(source.get("cards")).items():
-        if ref in STANDARD_SLOTS or ref in written:
+        if ref in written or always_declarable(ref):
             sections.append(Section(("cards", ref), _without(_table(entry), CARD_DROPPED)))
 
     backs = _table(source.get("card_backs"))
-    default = backs.get("default")
-    if isinstance(default, str) and f"card_backs.{default}" in written:
-        sections.append(Section(("card_backs",), {"default": default}))
+    match backs.get("default"):
+        case str(default) if f"card_backs.{default}" in written:
+            sections.append(Section(("card_backs",), {"default": default}))
+        case _:
+            pass
+
     for key, design in _table(backs.get("designs")).items():
         if f"card_backs.{key}" in written:
             sections.append(
@@ -210,8 +216,9 @@ def record_manifest(
             sections.append(Section((name,), table))
 
     app: dict[str, Value] = {"swatch_source": swatches.source}
+
     if swatches.url is not None:
         app["swatch_source_url"] = swatches.url
     sections.append(Section(("app", REALM), app))
 
-    return dumps(sections, header=["made by tuckbox new"])
+    return dumps(sections, header=["created by tuckbox"])

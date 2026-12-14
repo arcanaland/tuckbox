@@ -14,8 +14,13 @@ from importlib import resources
 from pathlib import Path
 from string import Template
 
-from tuckbox.arcana import SurrogateReport, generate_surrogates
-from tuckbox.manifest import Swatches, record_manifest
+from tuckbox.arcana import (
+    SurrogateReport,
+    always_declarable,
+    generate_surrogates,
+    load_package,
+)
+from tuckbox.manifest import Swatches, manifest_from_package
 from tuckbox.records import REALM, SEGMENT_PATTERN, record_directory
 
 
@@ -157,18 +162,21 @@ def mint_record(
 
 
 def parse_swatches(value: str | None, identifier: str | None) -> Swatches:
-    """Read `--swatches`. Omitted, it means "open" for an Arcana Land package and is an error
-    for any other: where the palettes came from is the contributor's claim to make."""
+    """Read --swatches"""
     if value is None:
         if identifier is not None and identifier.startswith(OPEN_REALM):
             return Swatches("open-package")
-        raise PackageError(f"say where the palettes come from: {SWATCH_USAGE}")
+        raise PackageError(f"declare where the palettes come from: {SWATCH_USAGE}")
+
     if value.startswith("https://"):
         return Swatches("rights-holder-published", value)
+
     if value not in SWATCH_WORDS:
         raise PackageError(f"unknown --swatches {value!r}: {SWATCH_USAGE}")
+
     if value == "open" and identifier is None:
-        raise PackageError("--swatches open needs a package with an identifier to point at")
+        raise PackageError("--swatches open needs a package with an identifier")
+
     return Swatches(SWATCH_WORDS[value])
 
 
@@ -178,8 +186,10 @@ def open_package(path: Path) -> Generator[Path]:
     if path.is_dir():
         yield path
         return
+
     if not zipfile.is_zipfile(path):
         raise PackageError(f"{path} is neither a deck directory nor a .tarotdeck container")
+
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(path) as z:
         z.extractall(tmp)  # zipfile drops ".." and absolute paths
         yield Path(tmp)
@@ -202,24 +212,18 @@ def mint_from_package(
     url_name: str | None = None,
     today: datetime.date | None = None,
 ) -> PackageRecord:
-    """Mint a record from a package: its facts, and palettes from its images.
-
-    Everything that can fail runs before the record is minted. The URL name is the package's
-    name, suffixed on a clash with its year and then its publisher, unless `url_name` is given.
-    """
+    """Mint a record from a package"""
     with open_package(package) as pkg:
-        try:
-            with open(pkg / "deck.toml", "rb") as f:
-                source = tomllib.load(f)
-        except (OSError, tomllib.TOMLDecodeError) as e:
-            raise PackageError(f"{package}: can't read deck.toml: {e}") from e
-
+        loaded = load_package(pkg)
+        source = loaded.manifest
         deck = source.get("deck", {})
         identifier = _string_or_none(deck.get("identifier"))
         chosen = parse_swatches(swatches, identifier)
         title = _string_or_none(deck.get("name"))
+
         if title is None:
             raise PackageError(f"{package}: deck.toml has no [deck].name")
+
         published = _string_or_none(deck.get("published_date"))
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -227,11 +231,11 @@ def mint_from_package(
             report = None
             if chosen.source != "none":
                 expect = identifier if chosen.source == "open-package" else None
-                report = generate_surrogates(pkg, staging, expect)
+                report = generate_surrogates(loaded, staging, expect)
                 if not report.labels:
                     raise PackageError(
                         f"{package} has no raster images to take palettes from: "
-                        "pass --swatches none for a record without them"
+                        "pass --swatches none"
                     )
             written = set(report.labels) if report is not None else set()
 
@@ -242,8 +246,11 @@ def mint_from_package(
                 year=published[:4] if published is not None else None,
                 publisher=_string_or_none(deck.get("publisher")),
                 today=today,
-                manifest=lambda uid: record_manifest(source, uid, chosen, written),
+                manifest=lambda uid: manifest_from_package(
+                    source, uid, chosen, written, always_declarable
+                ),
             )
+
             if (staging / "surrogate").is_dir():
                 shutil.copytree(staging / "surrogate", minted.directory / "surrogate")
 

@@ -167,8 +167,8 @@ def test_version_in_source_fails(repo: Path) -> None:
     edit(
         repo,
         DECK,
-        'name = "The Example Tarot"\n',
-        'name = "The Example Tarot"\nversion = "1"\n',
+        'name = "Cups Tarot"\n',
+        'name = "Cups Tarot"\nversion = "1"\n',
     )
     assert (DECK, VERSION_IN_SOURCE) in rules(repo)
 
@@ -210,13 +210,13 @@ def test_reserved_name_not_a_segment_fails(repo: Path) -> None:
 
 
 def test_reassigned_name_fails(repo: Path) -> None:
-    add_name(repo, "example-tarot", uid=MERGED_UID)
+    add_name(repo, "cups-tarot", uid=MERGED_UID)
     assert ("decks.toml", NAME_REASSIGNED) in rules(repo)
 
 
 def test_retitle_and_back_passes(repo: Path) -> None:
-    add_name(repo, "example-tarot-2")
-    add_name(repo, "example-tarot")
+    add_name(repo, "cups-tarot-2")
+    add_name(repo, "cups-tarot")
     assert check_repository(repo) == []
 
 
@@ -229,8 +229,8 @@ def test_record_without_name_fails(repo: Path) -> None:
     edit(
         repo,
         "decks.toml",
-        f'name = "example-tarot"\nid = "{UID}"\nadded = 2026-12-12\n',
-        f'name = "example-tarot"\nid = "{MERGED_UID}"\nadded = 2026-12-12\n',
+        f'name = "cups-tarot"\nid = "{UID}"\nadded = 2026-12-12\n',
+        f'name = "cups-tarot"\nid = "{MERGED_UID}"\nadded = 2026-12-12\n',
     )
     assert (RDIR, RECORD_UNNAMED) in rules(repo)
 
@@ -245,7 +245,7 @@ def test_deck_entry_extra_key_fails(repo: Path) -> None:
 
 
 def test_deck_entry_added_not_a_date_fails(repo: Path) -> None:
-    add_name(repo, "example-two", added='"2026-12-13"')
+    add_name(repo, "cups-two", added='"2026-12-13"')
     assert ("decks.toml", SCHEMA) in rules(repo)
 
 
@@ -253,7 +253,7 @@ def test_deck_entry_added_not_a_date_fails(repo: Path) -> None:
 
 
 def test_append_passes(git_repo: Path) -> None:
-    add_name(git_repo, "example-tarot-2026")
+    add_name(git_repo, "cups-tarot-2026")
     append(git_repo, "merged.toml", "# a comment\n")
     edit(git_repo, "decks.toml", "reserved =", "# a comment\nreserved =")
     assert check_repository(git_repo) == []
@@ -266,7 +266,7 @@ def test_edited_entry_fails(git_repo: Path) -> None:
 
 def test_removed_entry_fails(git_repo: Path) -> None:
     p = git_repo / "decks.toml"
-    p.write_text(p.read_text().split('\n[[deck]]\nname = "the-example-tarot"')[0])
+    p.write_text(p.read_text().split('\n[[deck]]\nname = "the-cups-tarot"')[0])
     assert ("decks.toml", ENTRY_CHANGED) in rules(git_repo)
 
 
@@ -274,9 +274,9 @@ def test_inserted_entry_fails(git_repo: Path) -> None:
     edit(
         git_repo,
         "decks.toml",
-        '[[deck]]\nname = "the-example-tarot"',
+        '[[deck]]\nname = "the-cups-tarot"',
         f'[[deck]]\nname = "inserted"\nid = "{UID}"\nadded = 2026-12-13\n\n'
-        '[[deck]]\nname = "the-example-tarot"',
+        '[[deck]]\nname = "the-cups-tarot"',
     )
     assert ("decks.toml", ENTRY_CHANGED) in rules(git_repo)
 
@@ -332,7 +332,7 @@ def test_merge_into_dead_record_fails(repo: Path) -> None:
 
 
 def test_merge_chain_to_live_record_passes(repo: Path) -> None:
-    add_name(repo, "example-tarot-3", uid="33333333-3333-4333-8333-333333333333")
+    add_name(repo, "cups-tarot-3", uid="33333333-3333-4333-8333-333333333333")
     add_merge(repo, "33333333-3333-4333-8333-333333333333", MERGED_UID)
     assert check_repository(repo) == []
 
@@ -401,7 +401,7 @@ def test_rights_holder_published_with_url_passes(repo: Path) -> None:
     set_app(
         repo,
         'swatch_source = "rights-holder-published"\n'
-        'swatch_source_url = "https://example.com/deck"\n',
+        'swatch_source_url = "https://cups.example/press-kit"\n',
     )
     assert check_repository(repo) == []
 
@@ -409,7 +409,7 @@ def test_rights_holder_published_with_url_passes(repo: Path) -> None:
 def test_url_without_rights_holder_published_fails(repo: Path) -> None:
     set_app(
         repo,
-        'swatch_source = "packager-owned-copy"\nswatch_source_url = "https://example.com"\n',
+        'swatch_source = "packager-owned-copy"\nswatch_source_url = "https://cups.example"\n',
     )
     assert (DECK, URL_WITHOUT_PUBLISHED) in rules(repo)
 
@@ -425,7 +425,7 @@ def test_open_package_with_surrogate_for_passes(repo: Path) -> None:
         repo,
         DECK,
         "[deck.product_ids]",
-        'related = [{ rel = "surrogate_for", target = "land.arcana/deck/example" }]\n\n'
+        'related = [{ rel = "surrogate_for", target = "land.arcana/deck/example-tarot" }]\n\n'
         "[deck.product_ids]",
     )
     assert check_repository(repo) == []
