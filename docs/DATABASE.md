@@ -228,7 +228,7 @@ The rules:
 - Following `into` from any `from`, through further merges, MUST NOT loop **DB404** and MUST reach a live record **DB405**.
 - A `from` MUST be the `id` of a `[[deck]]` entry **DB406**. Every record was named and names are never removed ([§6](#6-append-only-tables)), so this means the `from` was once a record.
 
-A chain (A into B, then B into C) stays as two entries. Consumers resolve it: A's successor is C.
+A chain (A into B, then B into C) stays as two entries. The build resolves it in `names.json` ([§7](#7-building-informative)) such that A's successor is C.
 
 `merged.toml` is append-only ([§6](#6-append-only-tables)).
 
@@ -248,6 +248,21 @@ This rule reads git history, not the tree. It passes when there is no base, or t
 `tuckbox build` turns each live record into a `.tarotdeck` package in `build/`, which is never committed. It stamps `[deck].version` with the number of commits on `main` that touched the record's directory, an integer string such as `"7"`, and validates the result against `DECK.md` §10.4. Nothing else about the record changes, so the source tree is the package tree.
 
 A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tables) can still fail the build, because `DECK.md`'s own rules for `[deck]`, surrogate files and name files are applied only to the built package.
+
+A build of every record also writes a `build/names.json` file which resolves merges:
+
+| Key        | Value                                               |
+| ---------- | --------------------------------------------------- |
+| `format`   | A fixed value of `land.arcana.decks/names/1`.       |
+| `decks`    | The live records for decks as UUID to name mappings |
+| `names`    | Every live name in `decks.toml`                     |
+| `merged`   | Every merged record's mapping to its live record    |
+| `reserved` | The reserved names                                  |
+
+This file is useful for not needing to evaluate chains of merged records:
+
+- For a name, `uid = names[name]`. If `decks[uid]` is a different name, redirect to that one.
+- For a UUID, `uid = merged[uuid]` if it's there, otherwise the UUID itself. Its page is `decks[uid]`.
 
 ## 8. Checking (Informative)
 

@@ -11,6 +11,7 @@ from tuckbox.arcana import SurrogateReport, SurrogateSourceError, generate_surro
 from tuckbox.build import build_records
 from tuckbox.check import check_repository
 from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package, mint_record
+from tuckbox.names import NAMES_FILE, TablesInvalid, resolve_names, write_names
 from tuckbox.records import REALM, RepositoryNotFound, find_records, find_repository_root
 
 EXIT_OK: Final = 0
@@ -116,6 +117,8 @@ def new(
 def build(*uuids: str, out: Path | None = None) -> int:
     """Package database records into .tarotdeck artifacts
 
+    A build of all records also writes names.json, if every record was built and is valid.
+
     Parameters
     ----------
     uuids
@@ -124,6 +127,8 @@ def build(*uuids: str, out: Path | None = None) -> int:
         The directory to write the output
     """
     root = _repository_root_or_exit()
+    out = out if out is not None else root / "build"
+    (out / NAMES_FILE).unlink(missing_ok=True)  # it's only there after a complete build
     ok = True
     for report in build_records(root, list(uuids) if uuids else None, out):
         if report.error is not None or report.container is None:
@@ -141,7 +146,31 @@ def build(*uuids: str, out: Path | None = None) -> int:
             print("    valid: no diagnostics")
 
         ok = ok and report.ok
+
+    if not uuids:
+        ok = _build_names(root, out, records_ok=ok)
     return EXIT_OK if ok else EXIT_FAILED
+
+
+def _build_names(root: Path, out: Path, *, records_ok: bool) -> bool:
+    """Finish a build of all records: drop merged records' packages and write names.json."""
+    try:
+        names = resolve_names(root)
+    except TablesInvalid as e:
+        for f in e.failures:
+            print(f)
+        print(f"build: {NAMES_FILE} not written: {e}", file=sys.stderr)
+        return False
+
+    for uid in names.merged:
+        (out / f"{uid}.tarotdeck").unlink(missing_ok=True)
+
+    if not records_ok:
+        print(f"build: {NAMES_FILE} not written: a record failed", file=sys.stderr)
+        return False
+
+    print(_display_path(root, write_names(names, out)))
+    return True
 
 
 @app.command
