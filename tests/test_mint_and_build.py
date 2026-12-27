@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from conftest import UID
 
-from tuckbox.build import build_records, stamp_version
+from tuckbox.build import OutputInSource, build_records, stamp_version
 from tuckbox.check import check_repository
 from tuckbox.check.failure import RIGHTS_NOT_EVALUATED
 from tuckbox.mint import UrlNameTaken, mint_record, slugify, url_name_candidates
@@ -117,12 +117,27 @@ def test_stamp_refuses_identifier_outside_deck() -> None:
         stamp_version('[deck]\nname = "X"\n\n[other]\nidentifier = "y"\n', "1")
 
 
-def test_build_packs_and_validates_a_container(git_repo: Path, tmp_path: Path) -> None:
+def test_build_writes_a_valid_deck_directory(git_repo: Path, tmp_path: Path) -> None:
     out = tmp_path / "out"
     (report,) = build_records(git_repo, out_dir=out)
     assert report.ok, report.diagnostics
     assert report.version == "1"  # one commit on main touched the record
-    assert report.container == out / f"{UID}.tarotdeck"
+    assert report.directory == out / "records" / "11" / UID
+    assert report.container is None and not list(out.glob("*.tarotdeck"))
+    built = {
+        p.relative_to(report.directory).as_posix()
+        for p in report.directory.rglob("*")
+        if p.is_file()
+    }
+    assert built == {"deck.toml", "surrogate/major_arcana/00.toml"}
+    stamped = tomllib.loads((report.directory / "deck.toml").read_text())
+    assert stamped["deck"]["version"] == "1"
+
+
+def test_pack_also_writes_a_container(git_repo: Path, tmp_path: Path) -> None:
+    (report,) = build_records(git_repo, out_dir=tmp_path, pack=True)
+    assert report.directory is not None and report.directory.is_dir()
+    assert report.container == tmp_path / f"{UID}.tarotdeck"
     with zipfile.ZipFile(report.container) as z:
         first = z.infolist()[0]
         assert first.filename == "mimetype" and first.compress_type == zipfile.ZIP_STORED
@@ -132,8 +147,26 @@ def test_build_packs_and_validates_a_container(git_repo: Path, tmp_path: Path) -
             "mimetype",
             "surrogate/major_arcana/00.toml",
         ]
-        stamped = tomllib.loads(z.read("deck.toml").decode())
-    assert stamped["deck"]["version"] == "1"
+        assert z.read("deck.toml") == (report.directory / "deck.toml").read_bytes()
+
+
+def test_a_rebuild_leaves_nothing_stale(repo: Path, tmp_path: Path) -> None:
+    (first,) = build_records(repo, out_dir=tmp_path, pack=True)
+    assert first.container is not None
+    (repo / "records" / "11" / UID / "surrogate" / "major_arcana" / "00.toml").unlink()
+    (second,) = build_records(repo, out_dir=tmp_path)
+    assert second.directory is not None
+    assert not (second.directory / "surrogate" / "major_arcana" / "00.toml").exists()
+    assert not first.container.exists()
+
+
+@pytest.mark.parametrize("out", [".", "records"])
+def test_build_never_writes_over_the_source(repo: Path, out: str) -> None:
+    source = repo / "records" / "11" / UID / "deck.toml"
+    before = source.read_text()
+    with pytest.raises(OutputInSource):
+        list(build_records(repo, out_dir=repo / out))
+    assert source.read_text() == before
 
 
 def test_build_outside_main_is_a_preview(repo: Path, tmp_path: Path) -> None:
@@ -150,7 +183,7 @@ def test_build_reports_a_record_it_cannot_stamp(repo: Path, tmp_path: Path) -> N
     deck = repo / "records" / "11" / UID / "deck.toml"
     deck.write_text(deck.read_text().replace("identifier =", "# identifier ="))
     (report,) = build_records(repo, out_dir=tmp_path)
-    assert not report.ok and report.container is None
+    assert not report.ok and report.directory is None
 
 
 def test_build_fails_on_a_validation_error(repo: Path, tmp_path: Path) -> None:

@@ -8,7 +8,8 @@ from typing import Final
 import cyclopts
 
 from tuckbox.arcana import SurrogateReport, SurrogateSourceError, generate_surrogates
-from tuckbox.build import build_records
+from tuckbox.build import BuildReport, OutputInSource, build_records, remove_strays
+from tuckbox.changes import RefError, release_notes
 from tuckbox.check import check_repository
 from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package, mint_record
 from tuckbox.names import NAMES_FILE, TablesInvalid, resolve_names, write_names
@@ -114,8 +115,8 @@ def new(
 
 
 @app.command
-def build(*uuids: str, out: Path | None = None) -> int:
-    """Package database records into .tarotdeck artifacts
+def build(*uuids: str, out: Path | None = None, pack: bool = False) -> int:
+    """Build the database for release.
 
     A build of all records also writes names.json, if every record was built and is valid.
 
@@ -125,35 +126,45 @@ def build(*uuids: str, out: Path | None = None) -> int:
         The records to build. Default: all of them.
     out
         The directory to write the output
+    pack
+        Also write each record as a .tarotdeck file.
     """
     root = _repository_root_or_exit()
     out = out if out is not None else root / "build"
     (out / NAMES_FILE).unlink(missing_ok=True)  # it's only there after a complete build
     ok = True
-    for report in build_records(root, list(uuids) if uuids else None, out):
-        if report.error is not None or report.container is None:
-            print(f"{report.uid}: {report.error}")
-            ok = False
-            continue
-
-        note = " (preview: not on main yet)" if report.preview else ""
-        print(f"{_display_path(root, report.container)}: version {report.version}{note}")
-
-        for d in report.diagnostics:
-            print(f"    {d.level}[{d.code}] {d.where}: {d.message}")
-
-        if not report.diagnostics:
-            print("    valid: no diagnostics")
-
-        ok = ok and report.ok
+    try:
+        for report in build_records(root, list(uuids) if uuids else None, out, pack=pack):
+            _print_build(root, report)
+            ok = ok and report.ok
+    except OutputInSource as e:
+        print(f"build: {e}", file=sys.stderr)
+        return EXIT_USAGE
 
     if not uuids:
         ok = _build_names(root, out, records_ok=ok)
     return EXIT_OK if ok else EXIT_FAILED
 
 
+def _print_build(root: Path, report: BuildReport) -> None:
+    if report.error is not None or report.directory is None:
+        print(f"{report.uid}: {report.error}")
+        return
+
+    note = " (preview: not on main yet)" if report.preview else ""
+    print(f"{_display_path(root, report.directory)}: version {report.version}{note}")
+    if report.container is not None:
+        print(f"    packed: {_display_path(root, report.container)}")
+
+    for d in report.diagnostics:
+        print(f"    {d.level}[{d.code}] {d.where}: {d.message}")
+
+    if not report.diagnostics:
+        print("    valid: no diagnostics")
+
+
 def _build_names(root: Path, out: Path, *, records_ok: bool) -> bool:
-    """Finish a build of all records: drop merged records' packages and write names.json."""
+    """Finish a build of all records: drop records that are gone and write names.json."""
     try:
         names = resolve_names(root)
     except TablesInvalid as e:
@@ -162,8 +173,7 @@ def _build_names(root: Path, out: Path, *, records_ok: bool) -> bool:
         print(f"build: {NAMES_FILE} not written: {e}", file=sys.stderr)
         return False
 
-    for uid in names.merged:
-        (out / f"{uid}.tarotdeck").unlink(missing_ok=True)
+    remove_strays(out, names.decks)
 
     if not records_ok:
         print(f"build: {NAMES_FILE} not written: a record failed", file=sys.stderr)
@@ -171,6 +181,24 @@ def _build_names(root: Path, out: Path, *, records_ok: bool) -> bool:
 
     print(_display_path(root, write_names(names, out)))
     return True
+
+
+@app.command
+def notes(*, since: str | None = None) -> int:
+    """Print release notes for the current commit.
+
+    Parameters
+    ----------
+    since
+        The previous release's tag. Default: none.
+    """
+    try:
+        print(release_notes(_repository_root_or_exit(), since), end="")
+    except RefError as e:
+        print(f"notes: {e}", file=sys.stderr)
+        return EXIT_FAILED
+
+    return EXIT_OK
 
 
 @app.command

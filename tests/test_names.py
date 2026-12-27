@@ -53,12 +53,13 @@ def break_record(repo: Path) -> None:
 def test_a_full_build_writes_the_whole_file(out: Path) -> None:
     assert build(out=out) == 0
     document = json.loads((out / "names.json").read_text())
-    assert list(document) == ["format", "decks", "names", "merged", "reserved"]
+    assert list(document) == ["format", "decks", "names", "merged", "tombstones", "reserved"]
     assert document == {
         "format": NAMES_FORMAT,
         "decks": {UID: "cups-tarot"},
         "names": {"cups-tarot": UID, "the-cups-tarot": UID},
         "merged": {MERGED_UID: UID},
+        "tombstones": {},
         "reserved": ["about", "id", "major", "minor", "submit"],
     }
 
@@ -130,12 +131,14 @@ def test_a_build_of_named_records_leaves_no_file(out: Path) -> None:
     assert not (out / "names.json").exists()
 
 
-def test_a_merged_records_package_is_deleted(repo: Path, out: Path) -> None:
-    assert build(out=out) == 0
+def test_a_merged_records_build_is_deleted(repo: Path, out: Path) -> None:
+    assert build(out=out, pack=True) == 0
     unrelated = out / f"{OTHER_UID}.txt"
     unrelated.write_text("keep")
     merge_live_record_into_new_one(repo)
-    assert build(out=out) == 0
+    assert build(out=out, pack=True) == 0
     assert sorted(p.name for p in out.iterdir()) == sorted(
-        [f"{OTHER_UID}.tarotdeck", f"{OTHER_UID}.txt", "names.json"]
+        [f"{OTHER_UID}.tarotdeck", f"{OTHER_UID}.txt", "names.json", "records"]
     )
+    assert [p.name for p in out.glob("records/*/*")] == [OTHER_UID]
+    assert [p.name for p in out.glob("records/*")] == ["33"]

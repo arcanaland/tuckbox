@@ -43,6 +43,8 @@ def git(root: Path, *args: str) -> None:
             "user.email=test@example.invalid",
             "-c",
             "commit.gpgsign=false",
+            "-c",
+            "tag.gpgsign=false",
             *args,
         ],
         check=True,

@@ -1,7 +1,7 @@
 """The names.json file"""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from tuckbox.check import model
@@ -26,6 +26,8 @@ class Names:
     names: dict[str, str]  # every name ever given -> live UUID
     merged: dict[str, str]  # merged-away UUID -> live UUID
     reserved: list[str]
+    # withdrawn UUID -> date; always empty until records can be withdrawn
+    tombstones: dict[str, str] = field(default_factory=dict)
 
     def to_json(self) -> str:
         document = {
@@ -33,6 +35,7 @@ class Names:
             "decks": dict(sorted(self.decks.items())),
             "names": dict(sorted(self.names.items())),
             "merged": dict(sorted(self.merged.items())),
+            "tombstones": dict(sorted(self.tombstones.items())),
             "reserved": sorted(self.reserved),
         }
         return json.dumps(document, indent=2) + "\n"

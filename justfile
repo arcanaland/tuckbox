@@ -34,7 +34,7 @@ new deck swatches="":
 new-title title:
     uv run --frozen tuckbox new --title "{{title}}"
 
-# Build and package records into build/ (default: all records)
+# Build records into build/ (default: all records; --pack also writes .tarotdeck files)
 build *uuids:
     uv run --frozen tuckbox build {{uuids}}
 
@@ -45,3 +45,16 @@ surrogate package uuid:
 # REUSE compliance of every file in the repo
 lint-reuse:
     uvx reuse lint
+
+# Build REV from a clean clone, check it and show its release notes
+release-check rev="origin/main":
+    ./scripts/release.sh check {{rev}}
+
+# Check REV, then tag it with today's date and push the tag, which publishes the release
+[confirm("Tag and push? CI publishes a GitHub Release from the tag, and a tag never moves. [y/N]")]
+release rev="origin/main":
+    ./scripts/release.sh tag {{rev}}
+
+# Check a published release against a local build of its tag
+release-verify tag:
+    ./scripts/release.sh verify {{tag}}

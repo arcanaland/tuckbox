@@ -245,24 +245,28 @@ This rule reads git history, not the tree. It passes when there is no base, or t
 
 ## 7. Building (Informative)
 
-`tuckbox build` turns each live record into a `.tarotdeck` package in `build/`, which is never committed. It stamps `[deck].version` with the number of commits on `main` that touched the record's directory, an integer string such as `"7"`, and validates the result against `DECK.md` §10.4. Nothing else about the record changes, so the source tree is the package tree.
+`tuckbox build` copies each live record to `build/records/<shard>/<UUID>/`. It writes `[deck].version` with the number of commits on `main` as an integer and validates the resulting deck. Nothing else about the record changes, so a built record is a deck directory. With `--pack`, each record is also written as a `.tarotdeck` package for use in other apps.
 
-A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tables) can still fail the build, because `DECK.md`'s own rules for `[deck]`, surrogate files and name files are applied only to the built package.
+A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tables) can still fail the build, because `DECK.md`'s own rules for `[deck]`, surrogate files and name files are applied only to the built record.
 
 A build of every record also writes a `build/names.json` file which resolves merges:
 
-| Key        | Value                                               |
-| ---------- | --------------------------------------------------- |
-| `format`   | A fixed value of `land.arcana.decks/names/1`.       |
-| `decks`    | The live records for decks as UUID to name mappings |
-| `names`    | Every live name in `decks.toml`                     |
-| `merged`   | Every merged record's mapping to its live record    |
-| `reserved` | The reserved names                                  |
+| Key          | Value                                                            |
+| ------------ | ---------------------------------------------------------------- |
+| `format`     | A fixed value of `land.arcana.decks/names/1`.                    |
+| `decks`      | The live records for decks as UUID to name mappings              |
+| `names`      | Every live name in `decks.toml`                                  |
+| `merged`     | Every merged record's mapping to its live record                 |
+| `tombstones` | Withdrawn records as UUID to date mappings. Always empty for now |
+| `reserved`   | The reserved names                                               |
 
 This file is useful for not needing to evaluate chains of merged records:
 
 - For a name, `uid = names[name]`. If `decks[uid]` is a different name, redirect to that one.
 - For a UUID, `uid = merged[uuid]` if it's there, otherwise the UUID itself. Its page is `decks[uid]`.
+- In both cases, a `uid` in `tombstones` is a record that was withdrawn, and it isn't in `decks`.
+
+A release is a full build of one commit on `main`, without packages, published as `tuckbox-<tag>.tar.gz` with its SHA-256 checksum. The tag is the date, such as `2027-01-31`, and a second release on the same day is `2027-01-31.2`. A tag never moves.
 
 ## 8. Checking (Informative)
 
