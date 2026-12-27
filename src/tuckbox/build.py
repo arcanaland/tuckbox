@@ -1,11 +1,4 @@
-"""Build records into deck directories, stamped with a version, and validate them.
-
-For each record, `build_records` copies the deck root to `<out>/records/<shard>/<uuid>/`, the
-path it has in the source tree, and inserts `version` into `[deck]` right after the `identifier`
-line (by text, so comments survive). The version is the number of commits on the base branch
-that touched the record's directory, so a record not yet there gets "0", a preview. Then it
-validates the copy. With `pack`, it also writes `<out>/<uuid>.tarotdeck` (DECK.md §2.4).
-"""
+"""Build the database output from the records in the repo"""
 
 import re
 import shutil

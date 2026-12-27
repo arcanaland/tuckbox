@@ -116,7 +116,7 @@ def new(
 
 @app.command
 def build(*uuids: str, out: Path | None = None, pack: bool = False) -> int:
-    """Build database records into deck directories, stamped with a version
+    """Build the database for release.
 
     A build of all records also writes names.json, if every record was built and is valid.
 
@@ -185,12 +185,12 @@ def _build_names(root: Path, out: Path, *, records_ok: bool) -> bool:
 
 @app.command
 def notes(*, since: str | None = None) -> int:
-    """Print release notes for the current commit: the records that changed
+    """Print release notes for the current commit.
 
     Parameters
     ----------
     since
-        The previous release's tag. Default: none, which lists every record.
+        The previous release's tag. Default: none.
     """
     try:
         print(release_notes(_repository_root_or_exit(), since), end="")

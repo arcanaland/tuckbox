@@ -245,7 +245,7 @@ This rule reads git history, not the tree. It passes when there is no base, or t
 
 ## 7. Building (Informative)
 
-`tuckbox build` copies each live record to `build/records/<shard>/<UUID>/`, the path it has in the source tree. `build/` is never committed. The build stamps `[deck].version` with the number of commits on `main` that touched the record's directory, an integer string such as `"7"`, and validates the result against `DECK.md` §10.4. Nothing else about the record changes, so a built record is a deck directory. With `--pack`, each record is also written as a `DECK.md` §2.4 container, `build/<UUID>.tarotdeck`.
+`tuckbox build` copies each live record to `build/records/<shard>/<UUID>/`. It writes `[deck].version` with the number of commits on `main` as an integer and validates the resulting deck. Nothing else about the record changes, so a built record is a deck directory. With `--pack`, each record is also written as a `.tarotdeck` package for use in other apps.
 
 A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tables) can still fail the build, because `DECK.md`'s own rules for `[deck]`, surrogate files and name files are applied only to the built record.
 

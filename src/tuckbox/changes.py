@@ -1,4 +1,4 @@
-"""What changed in the database between two commits, as release notes."""
+"""Release notes for what changed in the database between two commits"""
 
 import tomllib
 from dataclasses import dataclass, field
@@ -29,8 +29,10 @@ class Snapshot:
 
 def _git(root: Path, *args: str) -> str:
     result = run_git(root, *args)
+
     if result.returncode != 0:
         raise RefError(result.stderr.strip())
+
     return result.stdout
 
 
@@ -41,6 +43,7 @@ def read_snapshot(root: Path, ref: str) -> Snapshot:
     url_names = {entry["id"]: entry["name"] for entry in decks}  # the last entry wins
 
     snapshot = Snapshot(merged={merge["from"]: merge["into"] for merge in merges})
+
     for line in _git(root, "ls-tree", "-r", "-t", "-d", ref, "--", "records/").splitlines():
         info, path = line.split("\t")
         parts = path.split("/")
@@ -51,11 +54,12 @@ def read_snapshot(root: Path, ref: str) -> Snapshot:
         snapshot.records[uid] = Record(
             manifest["deck"]["name"], url_names[uid], info.split()[2]
         )
+
     return snapshot
 
 
 def release_notes(root: Path, since: str | None, ref: str = "HEAD") -> str:
-    """Markdown listing what changed after `since`, or every record if there's no `since`."""
+    """Markdown listing what changed after since."""
     new = read_snapshot(root, ref)
     old = read_snapshot(root, since) if since is not None else Snapshot()
 
@@ -64,7 +68,7 @@ def release_notes(root: Path, since: str | None, ref: str = "HEAD") -> str:
     ]
     sections = {
         "Added": [r.label() for uid, r in new.records.items() if uid not in old.records],
-        "Corrected": [now.label() for then, now in kept if now.tree != then.tree],
+        "Updated": [now.label() for then, now in kept if now.tree != then.tree],
         "Renamed": [
             f"`{then.url_name}` is now `{now.url_name}`"
             for then, now in kept
@@ -79,9 +83,12 @@ def release_notes(root: Path, since: str | None, ref: str = "HEAD") -> str:
 
     count = len(new.records)
     lines = [f"{count} {'record' if count == 1 else 'records'}."]
+
     for title, items in sections.items():
         if items:
             lines += ["", f"## {title}", "", *(f"- {item}" for item in sorted(items))]
+
     if since is not None and not any(sections.values()):
         lines += ["", f"No record changed since {since}."]
+
     return "\n".join(lines) + "\n"
