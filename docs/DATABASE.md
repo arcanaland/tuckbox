@@ -228,7 +228,7 @@ The rules:
 - Following `into` from any `from`, through further merges, MUST NOT loop **DB404** and MUST reach a live record **DB405**.
 - A `from` MUST be the `id` of a `[[deck]]` entry **DB406**. Every record was named and names are never removed ([§6](#6-append-only-tables)), so this means the `from` was once a record.
 
-A chain (A into B, then B into C) stays as two entries. The build resolves it in `names.json` ([§7](#7-building-informative)): A's successor is C.
+A chain (A into B, then B into C) stays as two entries. The build resolves it in `names.json` ([§7](#7-building-informative)) such that A's successor is C.
 
 `merged.toml` is append-only ([§6](#6-append-only-tables)).
 
@@ -249,22 +249,20 @@ This rule reads git history, not the tree. It passes when there is no base, or t
 
 A record whose source passes [§2](#2-the-repository)–[§6](#6-append-only-tables) can still fail the build, because `DECK.md`'s own rules for `[deck]`, surrogate files and name files are applied only to the built package.
 
-A build of every record also writes `build/names.json`, the two tables with every name and merge resolved:
+A build of every record also writes a `build/names.json` file which resolves merges:
 
-| Key        | Value                                                                     |
-| ---------- | ------------------------------------------------------------------------- |
-| `format`   | `land.arcana.decks/names/1`. A consumer refuses a value it doesn't know   |
-| `decks`    | Each live record's UUID → its current name                                |
-| `names`    | Every name in `decks.toml` → the UUID of the live record it resolves to   |
-| `merged`   | Every merged record's UUID → the UUID of the live record it resolves to   |
-| `reserved` | The reserved names                                                        |
+| Key        | Value                                               |
+| ---------- | --------------------------------------------------- |
+| `format`   | A fixed value of `land.arcana.decks/names/1`.       |
+| `decks`    | The live records for decks as UUID to name mappings |
+| `names`    | Every live name in `decks.toml`                     |
+| `merged`   | Every merged record's mapping to its live record    |
+| `reserved` | The reserved names                                  |
 
-A consumer never follows a chain:
+This file is useful for not needing to evaluate chains of merged records:
 
 - For a name, `uid = names[name]`. If `decks[uid]` is a different name, redirect to that one.
 - For a UUID, `uid = merged[uuid]` if it's there, otherwise the UUID itself. Its page is `decks[uid]`.
-
-The file is written last, and only when every record built without errors and both tables are valid. Every build first deletes the old one, so a `names.json` in `build/` means the build was complete. The same build deletes the packages of merged records.
 
 ## 8. Checking (Informative)
 

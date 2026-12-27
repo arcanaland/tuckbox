@@ -1,8 +1,4 @@
-"""names.json: which record each URL name and each merged-away UUID means.
-
-The rules that turn decks.toml and merged.toml into answers live here, so a consumer looks
-names up and never follows a merge itself (docs/DATABASE.md §7).
-"""
+"""The names.json file"""
 
 import json
 from dataclasses import dataclass
@@ -59,7 +55,6 @@ def resolve_names(root: Path) -> Names:
 
     entries = [e for _, e in database.decks.entries]
     return Names(
-        # A record's last entry wins: it's the current name
         decks={e.id: e.name for e in entries if e.id in database.record_dirs},
         names={e.name: live(e.id) for e in entries},
         merged={uid: live(uid) for uid in into},
