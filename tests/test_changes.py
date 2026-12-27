@@ -60,7 +60,7 @@ def test_a_corrected_surrogate_file(released: Path) -> None:
     surrogate = released / "records" / "11" / UID / "surrogate" / "major_arcana" / "00.toml"
     surrogate.write_text("")
     notes = notes_after_commit(released)
-    assert "## Corrected" in notes and "## Added" not in notes
+    assert "## Updated" in notes and "## Added" not in notes
 
 
 def test_a_renamed_record(released: Path) -> None:
