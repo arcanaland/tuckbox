@@ -1,4 +1,4 @@
-"""Write a deck.toml from a source package's manifest."""
+"""Write a record's deck.toml and name files from a source package's."""
 
 import datetime
 import json
@@ -36,6 +36,8 @@ DECK_FACTS_AFTER_LINKS: Final = ("tags", "content_rating", "origin")
 LINK_RELS: Final = frozenset({"homepage", "buy", "artist", "publisher"})
 CARD_DROPPED: Final = frozenset({"image", "alt_text"})
 BACK_DROPPED: Final = frozenset({"image", "alt_text", "description"})
+NAME_METADATA_DROPPED: Final = frozenset({"alt_text", "license_files"})
+RECORD_LICENSE: Final = "CC0-1.0"
 STRUCTURE_TABLES: Final = ("suits", "ranks", "minor_arcana", "excluded_cards")
 
 
@@ -147,7 +149,7 @@ def manifest_from_package(
         "schema_version": "2.0",
         "name": src.get("name", ""),
         "identifier": deck_identifier(uid),
-        "license": "CC0-1.0",
+        "license": RECORD_LICENSE,
     }
 
     for k in DECK_FACTS:
@@ -222,3 +224,85 @@ def manifest_from_package(
     sections.append(Section(("app", REALM), app))
 
     return dumps(sections, header=["created by tuckbox"])
+
+
+@dataclass(frozen=True)
+class NameFile:
+    """What a record takes from one of a package's name files."""
+
+    text: str | None  # None when there was nothing to take
+    count: int = 0
+    left_out: tuple[str, ...] = ()
+
+
+def name_file_from_package(
+    source: Mapping[str, object],
+    written: set[str],
+    always_declarable: Callable[[str], bool],
+) -> NameFile:
+    """Keep a name file's names, but not its alt text, which is prose with its own terms."""
+    metadata = _table(source.get("metadata"))
+    left_out = ["alt text"] if "alt_text" in source else []
+
+    if not _table(source.get("name")):
+        return NameFile(None, 0, ("no [name] tables", *left_out))
+
+    terms = metadata.get("license", RECORD_LICENSE)
+    if terms != RECORD_LICENSE:
+        return NameFile(None, 0, (f"names licensed {terms}, not {RECORD_LICENSE}", *left_out))
+
+    def has_card(ref: str) -> bool:
+        return ref in written or always_declarable(ref)
+
+    minors = [ref.partition(":")[0].split(".") for ref in written]
+    suits = {m[1] for m in minors if m[0] == "minor_arcana"}
+    ranks = {m[2] for m in minors if m[0] == "minor_arcana"}
+
+    def has_entity(path: tuple[str, ...], key: str) -> bool:
+        match path:
+            case ("card", "minor_arcana"):
+                return key == "name_template"
+            case ("card", "minor_arcana", suit) if key == "name_template":
+                return has_entity(("suit",), suit)
+            case ("card", *rest):
+                return has_card(".".join([*rest, key]))
+            case ("suit",):
+                return key in suits or always_declarable(f"minor_arcana.{key}.ace")
+            case ("rank",):
+                return key in ranks or always_declarable(f"minor_arcana.cups.{key}")
+            case ("card_back",):
+                return f"card_backs.{key}" in written
+            case ("variant",):
+                return key in written
+            case _:
+                return True
+
+    sections: list[Section] = []
+    missing: list[str] = []
+
+    def collect(path: tuple[str, ...], table: dict[str, Value]) -> None:
+        names: dict[str, Value] = {}
+        for k, v in table.items():
+            if isinstance(v, dict):
+                continue
+            if has_entity(path, k):
+                names[k] = v
+            else:
+                missing.append(".".join([*path, k]))
+        if names:
+            sections.append(Section(("name", *path), names))
+        for k, v in table.items():
+            if isinstance(v, dict):
+                collect((*path, k), v)
+
+    collect((), _table(source["name"]))
+    if missing:
+        left_out.append(f"names for what the record doesn't have: {', '.join(missing)}")
+    if not sections:
+        return NameFile(None, 0, tuple(left_out))
+
+    count = sum(len(s.values) for s in sections)
+    if kept := _without(metadata, NAME_METADATA_DROPPED):
+        sections.insert(0, Section(("metadata",), kept))
+
+    return NameFile(dumps(sections, header=["created by tuckbox"]), count, tuple(left_out))

@@ -22,5 +22,17 @@ tags = ["nostalgia", "suit-renamed", "whimsical"]
 # squeaky clean deck
 content_rating = { "oars-1.1" = { artwork_complete = true } }
 
+[suits]
+cups = { name = "Honey Pots" }
+pentacles = { name = "Chocolate Pentacles" }
+swords = { name = "Swords" }
+wands = { name = "Wands" }
+
+[cards]
+"major_arcana.06" = { name = "Precious Friends" }
+"major_arcana.22" = { name = "Pure Joy" }
+"major_arcana.23" = { name = "Bravery" }
+"major_arcana.24" = { name = "Togetherness" }
+
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"

@@ -11,6 +11,7 @@ from tuckbox.arcana import SurrogateReport, SurrogateSourceError, generate_surro
 from tuckbox.build import BuildReport, OutputInSource, build_records, remove_strays
 from tuckbox.changes import RefError, release_notes
 from tuckbox.check import check_repository
+from tuckbox.manifest import NameFile
 from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package, mint_record
 from tuckbox.names import NAMES_FILE, TablesInvalid, resolve_names, write_names
 from tuckbox.records import REALM, RepositoryNotFound, find_records, find_repository_root
@@ -63,6 +64,17 @@ def _print_surrogates(
         print(f"    skipped {label}: no raster image")
 
 
+def _print_names(root: Path, record_dir: Path, names: dict[str, NameFile]) -> None:
+    for file, name_file in names.items():
+        path = _display_path(root, record_dir) / "names" / file
+        written = name_file.text is not None
+        print(f"{path}: {name_file.count} names" if written else f"{path}: not written")
+        for what in name_file.left_out:
+            print(f"    left out: {what}")
+    if any(f.text is not None for f in names.values()):
+        print("    next step: move names printed on the cards into deck.toml (DECK.md §7.2)")
+
+
 @app.command
 def new(
     deck: Path | None = None,
@@ -96,10 +108,11 @@ def new(
         return EXIT_USAGE
 
     report = None
+    names: dict[str, NameFile] = {}
     try:
         if deck is not None:
             made = mint_from_package(root, deck, swatches, url_name)
-            minted, report = made.minted, made.surrogates
+            minted, report, names = made.minted, made.surrogates, made.names
         else:
             minted = mint_record(root, title or "", url_name=url_name)
     except (UrlNameTaken, PackageError, SurrogateSourceError) as e:
@@ -110,6 +123,7 @@ def new(
     print(f"decks.arcana.land/{minted.url_name} -> {minted.uid}")
     if deck is not None and report is not None:
         _print_surrogates(root, minted.directory, deck, report)
+    _print_names(root, minted.directory, names)
 
     return EXIT_OK
 
