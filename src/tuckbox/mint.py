@@ -20,7 +20,12 @@ from tuckbox.arcana import (
     generate_surrogates,
     load_package,
 )
-from tuckbox.manifest import Swatches, manifest_from_package
+from tuckbox.manifest import (
+    NameFile,
+    Swatches,
+    manifest_from_package,
+    name_file_from_package,
+)
 from tuckbox.records import REALM, SEGMENT_PATTERN, record_directory
 
 
@@ -195,6 +200,18 @@ def open_package(path: Path) -> Generator[Path]:
 class PackageRecord:
     minted: MintedRecord
     surrogates: SurrogateReport | None  # None with --swatches none
+    names: dict[str, NameFile]  # by file name
+
+
+def read_name_files(package: Path, written: set[str]) -> dict[str, NameFile]:
+    files: dict[str, NameFile] = {}
+    for path in sorted((package / "names").glob("*.toml")):
+        try:
+            source = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+        except ValueError as e:  # bad TOML or bad UTF-8
+            raise PackageError(f"names/{path.name}: {e}") from e
+        files[path.name] = name_file_from_package(source, written, always_declarable)
+    return files
 
 
 def _string_or_none(v: object) -> str | None:
@@ -234,6 +251,7 @@ def mint_from_package(
                         "pass --swatches none"
                     )
             written = set(report.labels) if report is not None else set()
+            names = read_name_files(pkg, written)
 
             minted = mint_record(
                 root,
@@ -250,4 +268,10 @@ def mint_from_package(
             if (staging / "surrogate").is_dir():
                 shutil.copytree(staging / "surrogate", minted.directory / "surrogate")
 
-    return PackageRecord(minted, report)
+            for file, name_file in names.items():
+                if name_file.text is not None:
+                    target = minted.directory / "names" / file
+                    target.parent.mkdir(exist_ok=True)
+                    target.write_text(name_file.text, encoding="utf-8")
+
+    return PackageRecord(minted, report, names)

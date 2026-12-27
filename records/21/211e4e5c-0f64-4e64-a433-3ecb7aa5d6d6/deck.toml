@@ -1,0 +1,38 @@
+# created by tuckbox
+
+[deck]
+schema_version = "2.0"
+name = "Wisdom of Pooh Tarot"
+identifier = "land.arcana.decks/deck/211e4e5c-0f64-4e64-a433-3ecb7aa5d6d6"
+
+license = "CC0-1.0"
+creator = "Serefina & Angel Mesa"
+artist = "Kat L. Amsel"
+publisher = "Rue & Vervain"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+pips = "scenic"
+
+aspect_ratio = 0.583
+redistribution = "none"
+derivation = "surrogate"
+
+links = [{ rel = "homepage", url = "https://www.rueandvervain.com/wisdom-of-pooh-tarot" }, { rel = "artist", url = "https://www.glaitcreations.com" }, { rel = "buy", url = "https://www.rueandvervain.com/store/p/wisdom-of-pooh-tarot-deck-78-tarot-cards-classic-winnie-the-pooh-rider-waite-smith-symbolism-first-tarot-deck-tarot-gift-1" }, { rel = "publisher", url = "https://www.rueandvervain.com" }]
+tags = ["nostalgia", "suit-renamed", "whimsical"]
+
+# squeaky clean deck
+content_rating = { "oars-1.1" = { artwork_complete = true } }
+
+[suits]
+cups = { name = "Honey Pots" }
+pentacles = { name = "Chocolate Pentacles" }
+swords = { name = "Swords" }
+wands = { name = "Wands" }
+
+[cards]
+"major_arcana.06" = { name = "Precious Friends" }
+"major_arcana.22" = { name = "Pure Joy" }
+"major_arcana.23" = { name = "Bravery" }
+"major_arcana.24" = { name = "Togetherness" }
+
+[app."land.arcana.decks"]
+swatch_source = "packager-owned-copy"

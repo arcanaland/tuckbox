@@ -12,7 +12,14 @@ from tuckbox.arcana import SurrogateSourceError, always_declarable
 from tuckbox.build import build_records
 from tuckbox.check import check_repository
 from tuckbox.cli import app
-from tuckbox.manifest import Section, Swatches, Value, dumps, manifest_from_package
+from tuckbox.manifest import (
+    Section,
+    Swatches,
+    Value,
+    dumps,
+    manifest_from_package,
+    name_file_from_package,
+)
 from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package
 
 
@@ -72,8 +79,75 @@ def test_facts_cross_and_the_rest_does_not(repo: Path, standard: Path) -> None:
     }
     assert "strings" not in record
     assert record["app"] == {"land.arcana.decks": {"swatch_source": "packager-owned-copy"}}
-    assert not (directory / "names").exists()
     assert "ahearts@" not in (directory / "deck.toml").read_text()
+
+
+def test_names_cross_without_alt_text(repo: Path, standard: Path) -> None:
+    made = mint_from_package(repo, standard, "owned")
+    directory, _ = record_of(repo)
+    assert tomllib.loads((directory / "names" / "en.toml").read_text()) == {
+        "metadata": {"source": "The packager's names."},
+        "name": {
+            "suit": {"cups": "Goblets"},
+            "card": {
+                "major_arcana": {"00": "Fool", "extra": "The Extra"},
+                "minor_arcana": {
+                    "name_template": "{rank} of {suit}",
+                    "cups": {"ace": "First Goblet"},
+                },
+            },
+        },
+    }
+    assert made.names["en.toml"].count == 5
+    assert made.names["en.toml"].left_out == (
+        "alt text",
+        "names for what the record doesn't have: suit.stars, card.major_arcana.missing",
+    )
+
+
+def test_a_bad_name_file_writes_nothing(repo: Path, standard: Path) -> None:
+    before = (repo / "decks.toml").read_text()
+    (standard / "names" / "fr.toml").write_text("not toml")
+    with pytest.raises((PackageError, SurrogateSourceError), match="fr.toml"):
+        mint_from_package(repo, standard, "owned")
+    decks_toml_unchanged(repo, before)
+
+
+@pytest.mark.parametrize(
+    "source, reason",
+    [
+        ({"alt_text": {"suit": {"cups": "Prose."}}}, "no [name] tables"),
+        ({"major_arcana": {"00": "Fool"}}, "no [name] tables"),  # the 1.0 shape
+        (
+            {"metadata": {"license": "CC-BY-4.0"}, "name": {"suit": {"cups": "Copas"}}},
+            "names licensed CC-BY-4.0, not CC0-1.0",
+        ),
+    ],
+)
+def test_name_files_with_nothing_to_take(source: dict[str, Any], reason: str) -> None:
+    made = name_file_from_package(source, set(), always_declarable)
+    assert made.text is None
+    assert made.left_out[0] == reason
+
+
+def test_names_follow_the_files_written() -> None:
+    names = {
+        "suit": {"stars": "Stars"},
+        "rank": {"princess": "Princess", "king": "Roy"},
+        "card_back": {"plain": "Plain", "gone": "Gone"},
+        "variant": {"major_arcana.06:two_women": "The Lovers", "major_arcana.06:gone": "Gone"},
+        "group": {"arcana": {"major": "Trumps"}},
+    }
+    written = {"minor_arcana.stars.princess", "card_backs.plain", "major_arcana.06:two_women"}
+    made = name_file_from_package({"name": names}, written, always_declarable)
+    assert made.text is not None
+    assert tomllib.loads(made.text)["name"] == {
+        "suit": {"stars": "Stars"},
+        "rank": {"princess": "Princess", "king": "Roy"},
+        "card_back": {"plain": "Plain"},
+        "variant": {"major_arcana.06:two_women": "The Lovers"},
+        "group": {"arcana": {"major": "Trumps"}},
+    }
 
 
 def test_rights_holder_url(repo: Path, standard: Path) -> None:
