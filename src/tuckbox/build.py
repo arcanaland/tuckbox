@@ -1,23 +1,27 @@
-"""Build records into deck containers, stamped with a version, and validate them.
+"""Build records into deck directories, stamped with a version, and validate them.
 
-For each record, `build_records` copies the deck root, inserts `version` into `[deck]` right
-after the `identifier` line (by text, so comments survive), and writes
-`<out>/<uuid>.tarotdeck` (DECK.md §2.4). The version is the number of commits on the base
-branch that touched the record's directory, so a record not yet there gets "0", a preview.
-Then it unpacks the container again and validates what came out, so the container is what's
-checked.
+For each record, `build_records` copies the deck root to `<out>/records/<shard>/<uuid>/`, the
+path it has in the source tree, and inserts `version` into `[deck]` right after the `identifier`
+line (by text, so comments survive). The version is the number of commits on the base branch
+that touched the record's directory, so a record not yet there gets "0", a preview. Then it
+validates the copy. With `pack`, it also writes `<out>/<uuid>.tarotdeck` (DECK.md §2.4).
 """
 
 import re
 import shutil
-import tempfile
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from tuckbox.arcana import Diagnostic, validate_deck
-from tuckbox.records import find_records, resolve_base_ref, run_git
+from tuckbox.records import (
+    UUID_V4_PATTERN,
+    find_records,
+    record_directory,
+    resolve_base_ref,
+    run_git,
+)
 
 CONTAINER_MIMETYPE = "application/vnd.arcana-land.tarotdeck+zip"
 ZIP_TIMESTAMP = (
@@ -30,10 +34,15 @@ ZIP_TIMESTAMP = (
 )  # fixed timestamps, so a container is a function of its record
 
 
+class OutputInSource(Exception):
+    """The output directory would put built records over the source ones."""
+
+
 @dataclass
 class BuildReport:
     uid: str
-    container: Path | None = None
+    directory: Path | None = None
+    container: Path | None = None  # set when it was packed
     version: str = "0"
     diagnostics: list[Diagnostic] = field(default_factory=list)
     error: str | None = None  # set when nothing was built
@@ -95,35 +104,61 @@ def pack_container(source_dir: Path, container: Path) -> None:
             z.writestr(info, p.read_bytes())
 
 
-def build_record(root: Path, record_dir: Path, out_dir: Path) -> BuildReport:
-    report = BuildReport(record_dir.name, version=record_version(root, record_dir))
-    with tempfile.TemporaryDirectory() as tmp:
-        stage = Path(tmp) / "stage"
-        shutil.copytree(record_dir, stage)
-        manifest = stage / "deck.toml"
-        try:
-            manifest.write_text(stamp_version(manifest.read_text(), report.version))
-        except ValueError as e:
-            report.error = f"deck.toml: {e}"
-            return report
-        report.container = out_dir / f"{record_dir.name}.tarotdeck"
-        pack_container(stage, report.container)
-        unpacked = Path(tmp) / record_dir.name
-        with zipfile.ZipFile(report.container) as z:
-            z.extractall(unpacked)
-        report.diagnostics = validate_deck(unpacked)
+def build_record(root: Path, record_dir: Path, out_dir: Path, *, pack: bool) -> BuildReport:
+    uid = record_dir.name
+    report = BuildReport(uid, version=record_version(root, record_dir))
+    target = record_directory(out_dir, uid)
+    container = out_dir / f"{uid}.tarotdeck"
+    # Nothing from an earlier build may survive, a package from before a rebuild included
+    shutil.rmtree(target, ignore_errors=True)
+    container.unlink(missing_ok=True)
+
+    try:
+        stamped = stamp_version((record_dir / "deck.toml").read_text(), report.version)
+    except ValueError as e:
+        report.error = f"deck.toml: {e}"
+        return report
+
+    shutil.copytree(record_dir, target)
+    (target / "deck.toml").write_text(stamped)
+    report.directory = target
+    report.diagnostics = validate_deck(target)
+    if pack:
+        pack_container(target, container)
+        report.container = container
     return report
 
 
 def build_records(
-    root: Path, uids: list[str] | None = None, out_dir: Path | None = None
+    root: Path,
+    uids: list[str] | None = None,
+    out_dir: Path | None = None,
+    *,
+    pack: bool = False,
 ) -> Iterator[BuildReport]:
     """Build each record in `uids` (default: all), yielding each result as it's done."""
     out_dir = out_dir if out_dir is not None else root / "build"
+    source = (root / "records").resolve()
+    built = (out_dir / "records").resolve()
+    if built == source or source in built.parents:
+        raise OutputInSource(f"{out_dir} would overwrite the source records")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     found = find_records(root)
     for uid in uids if uids is not None else list(found):
         if uid not in found:
             yield BuildReport(uid, error="no such record")
             continue
-        yield build_record(root, found[uid], out_dir)
+        yield build_record(root, found[uid], out_dir, pack=pack)
+
+
+def remove_strays(out_dir: Path, live: Collection[str]) -> None:
+    """Delete built records that aren't live any more, such as merged ones."""
+    for uid, directory in find_records(out_dir).items():
+        if UUID_V4_PATTERN.fullmatch(uid) and uid not in live:
+            shutil.rmtree(directory)
+            if not any(directory.parent.iterdir()):
+                directory.parent.rmdir()
+    for container in out_dir.glob("*.tarotdeck"):
+        if UUID_V4_PATTERN.fullmatch(container.stem) and container.stem not in live:
+            container.unlink()
