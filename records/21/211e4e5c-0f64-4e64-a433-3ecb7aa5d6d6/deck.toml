@@ -9,6 +9,7 @@ license = "CC0-1.0"
 creator = "Serefina & Angel Mesa"
 artist = "Kat L. Amsel"
 publisher = "Rue & Vervain"
+published_date = "2024-02"
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
 pips = "scenic"
 
@@ -16,7 +17,10 @@ aspect_ratio = 0.583
 redistribution = "none"
 derivation = "surrogate"
 
-links = [{ rel = "homepage", url = "https://www.rueandvervain.com/wisdom-of-pooh-tarot" }, { rel = "artist", url = "https://www.glaitcreations.com" }, { rel = "buy", url = "https://www.rueandvervain.com/store/p/wisdom-of-pooh-tarot-deck-78-tarot-cards-classic-winnie-the-pooh-rider-waite-smith-symbolism-first-tarot-deck-tarot-gift-1" }, { rel = "publisher", url = "https://www.rueandvervain.com" }]
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+
+links = [{ rel = "homepage", url = "https://www.rueandvervain.com/wisdom-of-pooh-tarot" }, { rel = "artist", url = "https://www.glaitcreations.com" }, { rel = "buy", url = "https://www.etsy.com/shop/RueAndVervainTarot" }, { rel = "publisher", url = "https://www.rueandvervain.com" }]
+
 tags = ["nostalgia", "suit-renamed", "whimsical"]
 
 # squeaky clean deck
@@ -29,6 +33,7 @@ swords = { name = "Swords" }
 wands = { name = "Wands" }
 
 [cards]
+"major_arcana.00:el_foolio" = { name = "El Foolio" }
 "major_arcana.06" = { name = "Precious Friends" }
 "major_arcana.22" = { name = "Pure Joy" }
 "major_arcana.23" = { name = "Bravery" }
