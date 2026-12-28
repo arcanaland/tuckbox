@@ -1,4 +1,4 @@
-reserved = ["id", "major", "minor", "about", "submit", "art", "look", "static", "pagefind"]
+reserved = ["id", "major", "minor", "about", "submit"]
 
 [[deck]]
 name = "rider-waite-smith"

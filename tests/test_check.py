@@ -286,6 +286,13 @@ def test_removed_reserved_name_fails(git_repo: Path) -> None:
     assert ("decks.toml", RESERVED_REMOVED) in rules(git_repo)
 
 
+def test_retired_reserved_name_can_be_removed(git_repo: Path) -> None:
+    edit(git_repo, "decks.toml", '"submit"', '"submit", "art", "look", "static", "pagefind"')
+    git(git_repo, "commit", "-q", "-am", "reserve asset names")
+    edit(git_repo, "decks.toml", ', "art", "look", "static", "pagefind"', "")
+    assert check_repository(git_repo) == []
+
+
 def test_edited_merge_fails(git_repo: Path) -> None:
     edit(git_repo, "merged.toml", "duplicate submission", "duplicate")
     assert ("merged.toml", ENTRY_CHANGED) in rules(git_repo)

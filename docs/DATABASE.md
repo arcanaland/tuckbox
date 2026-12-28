@@ -186,7 +186,7 @@ A record MAY have no surrogate files. A surrogate file MAY be empty (`DECK.md` ย
 
 | Key        | Type             | Meaning                                                         |
 | ---------- | ---------------- | --------------------------------------------------------------- |
-| `reserved` | array of strings | Names no record may take, because the site uses them            |
+| `reserved` | array of strings | Names that are reserved such `id` and web asset paths           |
 | `deck`     | array of tables  | One `[[deck]]` entry per URL name, in the order they were added |
 
 Each `[[deck]]` entry has exactly these keys **DB103**:
@@ -204,6 +204,8 @@ The rules:
 - Every `id` MUST be a live record or a merged record **DB304**.
 - Every live record MUST be the `id` of at least one entry **DB305**.
 - Every `reserved` name MUST be a `DECK.md` ยง3.5 segment, since only a segment can be a URL name **DB306**.
+
+`reserved` contains `id`, which is the permalink, and the pages a person visits, such as `about` and `major`.
 
 A record MAY have several entries. Its **current name** is the last entry with its `id`, and every earlier name redirects to it. A merged record's names stay, and resolve through `merged.toml`.
 
@@ -234,7 +236,7 @@ A chain (A into B, then B into C) stays as two entries. The build resolves it in
 
 ## 6. Append-Only Tables
 
-A change MUST NOT edit, remove or reorder the `[[deck]]` entries of `decks.toml` or the `[[merge]]` entries of `merged.toml` that the base has. New entries go after them **DB501**. A change MUST NOT remove a name from `reserved` **DB502**; it MAY add one.
+A change MUST NOT edit, remove or reorder the `[[deck]]` entries of `decks.toml` or the `[[merge]]` entries of `merged.toml` that the base has. New entries go after them **DB501**. A change MUST NOT remove a name from `reserved` **DB502**; it MAY add one. The exceptions are `art`, `look`, `pagefind` and `static`, which were reserved for site files before those moved under `/_/`.
 
 The order of entries is the order they were added. `added` and `date` are informational and need not increase down a table: pull requests merge out of order, so an entry written earlier can land after one written later.
 
