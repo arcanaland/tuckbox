@@ -1,0 +1,119 @@
+[deck]
+schema_version = "2.0"
+name = "PipSpeak Tarot"
+identifier = "land.arcana.decks/deck/7e22fc92-9c72-46ce-83f8-2690ceaf32c7"
+artist = "Zaara KittenChops"
+published_date = "2023"
+publisher = "KittenChops Illustration"
+artwork_language = ["fr"]
+description = "The PipSpeak Tarot is a Marseille style, 83 card pip tarot deck. Read the cards with fresh eyes and curious courage!"
+
+attribution = "KittenChops Illustration 2023 © All Rights Reserved"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+license = "CC0-1.0"
+
+aspect_ratio = 0.5445
+related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
+links = [{ rel = "homepage", url = "https://www.kittenchops.com" }, { rel = "artist", url = "https://www.instagram.com/kittenchops_illustration" }, { rel = "buy", url = "https://www.kittenchops.com/shop" }]
+
+[cards."major_arcana.00"]
+name = "Le Mat"
+unnumbered = true
+
+[cards."major_arcana.01"]
+name = "Le Bateleur"
+
+[cards."major_arcana.02"]
+name = "La Papesse"
+
+[cards."major_arcana.03"]
+name = "L'Imperatrice"
+
+[cards."major_arcana.04"]
+name = "L'Empereur"
+number = "IIII"
+
+[cards."major_arcana.05"]
+name = "Le Pape"
+
+[cards."major_arcana.06"]
+name = "L'Amoureux"
+
+[cards."major_arcana.07"]
+name = "Le Chariot"
+
+[cards."major_arcana.08"]
+name = "La Justice"
+
+[cards."major_arcana.09"]
+name = "L'Hermite"
+number = "VIIII"
+
+[cards."major_arcana.10"]
+name = "La Roue de Fortune"
+
+[cards."major_arcana.11"]
+name = "La Force"
+
+[cards."major_arcana.12"]
+name = "Le Pendu"
+
+[cards."major_arcana.13"]
+unnamed = true
+
+[cards."major_arcana.14"]
+name = "Temperance"
+number = "XIIII"
+
+[cards."major_arcana.15"]
+name = "Le Diable"
+
+[cards."major_arcana.16"]
+name = "La Maison Dieu"
+
+[cards."major_arcana.17"]
+name = "Le Toille"
+
+[cards."major_arcana.18"]
+name = "La Lune"
+
+[cards."major_arcana.19"]
+name = "Le Soleil"
+number = "XVIIII"
+
+[cards."major_arcana.20"]
+name = "Le Jugement"
+
+[cards."major_arcana.21"]
+name = "Le Monde"
+
+[cards."major_arcana.non"]
+name = "Non"
+
+[cards."major_arcana.oui"]
+name = "Oui"
+
+[cards."major_arcana.cest_si_bon"]
+artwork_language = ["zxx"]
+supplied_name = { lang = "fr", source = "booklet", text = "C'est Si Bon" }
+unnamed = true
+
+[suits]
+cups = { name = "Coupe" }
+pentacles = { name = "Deniers" }
+swords = { name = "Epee", name_template = "{rank} d'{suit}" }
+wands = { name = "Baton" }
+
+[ranks]
+king = { name = "Roy" }
+knight = { name = "Cavalier" }
+page = { name = "Valet" }
+queen = { name = "Reyne" }
+
+[minor_arcana]
+name_template = "{rank} de {suit}"
+
+[app."land.arcana.decks"]
+swatch_source = "packager-owned-copy"

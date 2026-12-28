@@ -39,3 +39,8 @@ added = 2026-12-27
 name = "the-cosmic-slumber-tarot"
 id = "28f364db-6236-465a-ba0b-85c3e6d718fd"
 added = 2026-12-27
+
+[[deck]]
+name = "pipspeak-tarot"
+id = "7e22fc92-9c72-46ce-83f8-2690ceaf32c7"
+added = 2026-12-28
