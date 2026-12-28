@@ -1,0 +1,76 @@
+[deck]
+schema_version = "2.0"
+name = "Pixie's Marseille Tarot"
+identifier = "land.arcana.decks/deck/9017a2a1-129b-44fd-aae3-94e53c953ac2"
+artist = "Alejandro R. Rozan"
+published_date = "2026"
+
+description = """
+Pixie's Marseille Tarot was born from a single artistic question: What might a Tarot de Marseille look like through the vision of Pamela “Pixie” Colman Smith?
+
+Guided by this inquiry, tarot artist Alejandro R. Rozan has created a deck that honors the structure of the Tarot de Marseille while embracing Pixie’s graphic sensibility and visual language.
+
+The deck invites an open and intutive way of reading, offering a bridge for readers familiar with the Rider-Waite-Smith tradition to explore the Tarot de Marseille without abandoning Pixie’s visual narrative.
+
+This edition contains 85 cards, including seven additional cards designed to expand the traditional framework and open new spaces for exploration and meaning.
+"""
+
+aspect_ratio = 0.583
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
+links = [{ rel = "homepage", url = "https://www.kickstarter.com/projects/alejandrorrozan/pixies-marseille-tarot" }, { rel = "buy", url = "https://alejandrorrozan.com/products/pixies-marseille-tarot" }, { rel = "artist", url = "https://alejandrorrozan.com/" }]
+content_rating = { "oars-1.1" = { sex_nudity = "mild", violence_cartoon = "mild" } }
+origin = { iptc-dst = "print" }
+
+derivation = "surrogate"
+license = "CC0-1.0"
+
+[cards."major_arcana.02"]
+name = "The Popess"
+
+[cards."major_arcana.04"]
+number = "IIII"
+
+[cards."major_arcana.05"]
+name = "The Pope"
+
+[cards."major_arcana.06"]
+name = "The Lover"
+
+[cards."major_arcana.08"]
+name = "Justice"
+
+[cards."major_arcana.09"]
+number = "VIIII"
+
+[cards."major_arcana.11"]
+name = "Strength"
+
+[cards."major_arcana.13"]
+unnamed = true
+
+[cards."major_arcana.14"]
+name = "Temperance"
+number = "XIIII"
+
+[cards."major_arcana.16"]
+name = "The House of God"
+
+[cards."major_arcana.00"]
+unnumbered = true
+
+[cards."major_arcana.02:juno"]
+name = "Juno"
+
+[cards."major_arcana.05:jupiter"]
+name = "Jupiter"
+
+[cards."major_arcana.16:lightning"]
+name = "The Lightning"
+
+[cards."major_arcana.19"]
+number = "XVIIII"
+
+[app."land.arcana.decks"]
+swatch_source = "packager-owned-copy"
