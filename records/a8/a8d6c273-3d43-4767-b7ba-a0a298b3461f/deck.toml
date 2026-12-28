@@ -14,6 +14,8 @@ derivation = "surrogate"
 
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
+description = "The *This Might Hurt Tarot* is a modern deck in the Rider-Waite-Smith tradition. Keeping time-honored symbolism and imagery, but losing the medieval context, this deck is designed to be easy to read and highly relatable. Images are modernized, diversity is embraced, and queerness is lovingly acknowledged."
+
 links = [{ rel = "homepage", url = "https://www.thismighthurttarot.com" }, { rel = "buy", url = "https://www.thismighthurttarot.com/order" }, { rel = "artist", url = "https://www.isabellarotman.com" }]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
 aspect_ratio = 0.582
@@ -28,7 +30,7 @@ content_rating = { "oars-1.1" = { sex_nudity = "mild" } }
 content_rating = { "oars-1.1" = { drugs_alcohol = "moderate" } }
 
 [cards."major_arcana.16"]
-content_rating = { "oars-1.1" = { fantasy_violence = "mild" } }
+content_rating = { "oars-1.1" = { violence_fantasy = "mild" } }
 
 [cards."major_arcana.17"]
 content_rating = { "oars-1.1" = { sex_nudity = "mild" } }
@@ -46,10 +48,10 @@ number = "∞"
 content_rating = { "oars-1.1" = { drugs_alcohol = "mild" } }
 
 [cards."minor_arcana.swords.ten"]
-content_rating = { "oars-1.1" = { fantasy_violence = "intense" } }
+content_rating = { "oars-1.1" = { violence_fantasy = "intense" } }
 
 [cards."minor_arcana.swords.three"]
-content_rating = { "oars-1.1" = { fantasy_violence = "moderate" } }
+content_rating = { "oars-1.1" = { violence_fantasy = "moderate" } }
 
 [card_backs.designs.default]
 content_rating = { "oars-1.1" = { sex_nudity = "mild" } }
