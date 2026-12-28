@@ -9,6 +9,9 @@ from tuckbox.check.schema import Strict, parse
 from tuckbox.check.source_tree import Toml
 from tuckbox.records import resolve_base_ref, run_git
 
+# These were reserved for site assets until they moved to /_/*
+RETIRED_RESERVED = frozenset({"art", "look", "pagefind", "static"})
+
 
 def append_only(database: Database, base: str | None) -> Iterator[Failure]:
     ref = resolve_base_ref(database.tree.root, base)
@@ -73,5 +76,5 @@ def _entries_kept(
 
 
 def _reserved_kept(rel: str, old: list[str], new: list[str]) -> Iterator[Failure]:
-    if gone := set(old) - set(new):
+    if gone := set(old) - set(new) - RETIRED_RESERVED:
         yield Failure(rel, RESERVED_REMOVED, f"reserved names removed: {sorted(gone)}")
