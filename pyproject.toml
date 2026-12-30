@@ -50,7 +50,13 @@ name = "Each part imports only the parts below it"
 type = "layers"
 containers = ["tuckbox"]
 exhaustive = true
-layers = ["cli", "changes | names", "build | check | mint", "arcana | manifest", "pixels | records"]
+layers = [
+    "cli",
+    "changes | names",
+    "build | check | mint",
+    "arcana | manifest",
+    "pixels | records"
+]
 
 [[tool.importlinter.contracts]]
 name = "Only one module imports libarcana"

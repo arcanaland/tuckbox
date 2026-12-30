@@ -9,7 +9,12 @@ aspect_ratio = 0.583
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
 redistribution = "none"
 related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
-links = [{ rel = "homepage", url = "https://www.kickstarter.com/projects/alejandrorrozan/pixies-marseille-tarot" }, { rel = "buy", url = "https://alejandrorrozan.com/products/pixies-marseille-tarot" }, { rel = "artist", url = "https://alejandrorrozan.com/" }]
+links = [
+    { rel = "homepage", url = "https://www.kickstarter.com/projects/alejandrorrozan/pixies-marseille-tarot" },
+    { rel = "buy", url = "https://alejandrorrozan.com/products/pixies-marseille-tarot" },
+    { rel = "artist", url = "https://alejandrorrozan.com/" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=7pc1MLsE7a0" }
+]
 content_rating = { "oars-1.1" = { sex_nudity = "mild", violence_cartoon = "mild" } }
 origin = { iptc-dst = "print" }
 

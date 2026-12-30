@@ -14,7 +14,11 @@ derivation = "surrogate"
 
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
-links = [{ rel = "homepage", url = "https://www.thismighthurttarot.com" }, { rel = "buy", url = "https://www.thismighthurttarot.com/order" }, { rel = "artist", url = "https://www.isabellarotman.com" }]
+links = [
+    { rel = "homepage", url = "https://www.thismighthurttarot.com" },
+    { rel = "buy", url = "https://www.thismighthurttarot.com/order" },
+    { rel = "artist", url = "https://www.isabellarotman.com" }
+]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
 aspect_ratio = 0.582
 
