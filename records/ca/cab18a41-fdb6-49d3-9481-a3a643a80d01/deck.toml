@@ -2,13 +2,6 @@
 schema_version = "2.0"
 name = "Thoth Tarot"
 identifier = "land.arcana.decks/deck/cab18a41-fdb6-49d3-9481-a3a643a80d01"
-description = """
-The THOTH TAROT was painted by the artist Frieda Harris (1877-1962) under the guidance of the famous occult philosopher Aleister Crowley (1875-1947).
-
-It was the first truly global tarot, drawing on symbolism from many cultures past and present, East and West. Crowley intended it to be a magical atlas and guide to the universe. Today, the THOTH TAROT is one of the most famous tarot decks in the world.
-
-For this new edition, the colors of the card images have been matched to the original paintings as faithfully as possible.
-"""
 
 related = [
     { rel = "pattern", target = "land.arcana/pattern/thoth" },
