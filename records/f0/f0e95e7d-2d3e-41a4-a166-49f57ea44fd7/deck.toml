@@ -15,7 +15,8 @@ redistribution = "none"
 derivation = "surrogate"
 links = [
     { rel = "homepage", url = "https://prismavisions.com/" },
-    { rel = "buy", url = "https://prismavisions.com/collections/shop-all" }
+    { rel = "buy", url = "https://prismavisions.com/collections/shop-all" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=0yAZjSLNsVA", title = "Flip-through of sister decks" }
 ]
 
 [cards."major_arcana.prismatic_toad"]
