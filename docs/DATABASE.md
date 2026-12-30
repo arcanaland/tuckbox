@@ -21,6 +21,7 @@
   - [3.3 `[app."land.arcana.decks"]`](#33-applandarcanadecks)
   - [3.4 Surrogate Files](#34-surrogate-files)
   - [3.5 Name Files](#35-name-files)
+  - [3.6 The Card List](#36-the-card-list)
 - [4. `decks.toml`](#4-deckstoml)
 - [5. `merged.toml`](#5-mergedtoml)
 - [6. Append-Only Tables](#6-append-only-tables)
@@ -61,6 +62,7 @@ This document addresses two actors. **Contributors** add and correct records by 
 | **UUID**            | A record's key as a lowercase UUID version 4 in its canonical 8-4-4-4-12 form.                           |
 | **deck identifier** | `land.arcana.decks/deck/<UUID>`, the record's `[deck].identifier`.                                       |
 | **shard**           | The first two hexadecimal digits of a UUID.                                                              |
+| **card list**       | The cards in a deck, in order, each with its number and name ([§3.6](#36-the-card-list)).                |
 | **live record**     | A record whose directory exists under `records/`.                                                        |
 | **merged record**   | A record named as a `from` in `merged.toml` ([§5](#5-mergedtoml)). Its directory no longer exists.       |
 | **base**            | The commit a change is compared with to enforce [§6](#6-append-only-tables), normally the tip of `main`. |
@@ -152,6 +154,7 @@ This table holds the facts the database needs that `DECK.md` has no field for ye
 | ------------------- | ------ | -------------------------------------------------------------- |
 | `swatch_source`     | string | Where the record's palettes came from. One of the values below |
 | `swatch_source_url` | string | The page a `rights-holder-published` palette came from         |
+| `described_from`    | string | How the [card list](#36-the-card-list) was verified            |
 
 | `swatch_source`           | Meaning                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
@@ -166,6 +169,9 @@ The rules:
 - `rights-holder-published` MUST have a `swatch_source_url` starting `https://` **DB209**.
 - `swatch_source_url` MUST NOT be present with any other `swatch_source` **DB210**.
 - `open-package` MUST have a `surrogate_for` relation in `[deck].related` **DB211**.
+- `described_from` MUST NOT be blank **DB103**.
+
+`described_from` is prose for people to read, such as "The packager's own copy". It is intended for a kind of source and not a specific copy. An application SHOULD show it as written and MUST NOT interpret it.
 
 > [[NOTE]]
 > These keys should move into `[deck]` once in a later `DECK.md` version.
@@ -179,6 +185,23 @@ A record MAY have no surrogate files. A surrogate file MAY be empty (`DECK.md` �
 ### 3.5 Name Files
 
 `names/<file>.toml` is a `DECK.md` §7.2 name file: the deck's card names in one language. Its content is `DECK.md`'s and is judged only as TOML here.
+
+### 3.6 The Card List
+
+A deck's card list is the canonical 78 cards, less any in `[excluded_cards]`, plus any extra cards and variants. Card backs, booklets and inserts such as blank cards or advertisements are not part of it.
+
+A record's card list MUST be complete. A canonical card that the record neither excludes nor renames is included in the deck with its standard name.
+
+A record MAY link to external sources that show artwork for the deck. The following values of `rel` in `[deck].links` extend the registry in `DECK.md` §4.1.1:
+
+| `rel`              | The target is                                                              |
+| ------------------ | -------------------------------------------------------------------------- |
+| `x_official_video` | A video of the deck posted by the deck's publisher, artist or rights holder.              |
+| `x_card_list`      | A page or video that shows or lists the whole card list |
+
+- A record SHOULD have at most one link of each. It MAY have both.
+- `x_official_video` need not show the whole card list. Where it does, `x_card_list` isn't needed.
+- The link's `title` SHOULD be a user-written label and not the video's own title.
 
 ## 4. `decks.toml`
 
@@ -312,10 +335,10 @@ A file whose shape is wrong is reported once and left out of the rules that judg
 
 ## Appendix A: Open Questions
 
-| Question                                                                                                                            | Where it's decided                          |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| A top-level `[surrogates]` table in `DECK.md` 2.1 that records the swatch source, which would retire [§3.3](#33-applandarcanadecks) | specifications                              |
-| How a merged record's Catalog entry names its successor                                                                             | specifications, reliquary                   |
+| Question                                                                                                                                                            | Where it's decided        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| A top-level `[surrogates]` table in `DECK.md` 2.1 that records the swatch source, which would retire the two `swatch_source` keys of [§3.3](#33-applandarcanadecks) | specifications            |
+| How a merged record's Catalog entry names its successor                                                                                                             | specifications, reliquary |
 
 ## Appendix B: Examples
 
