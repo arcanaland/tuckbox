@@ -5,16 +5,6 @@ identifier = "land.arcana.decks/deck/9017a2a1-129b-44fd-aae3-94e53c953ac2"
 artist = "Alejandro R. Rozan"
 published_date = "2026"
 
-description = """
-Pixie's Marseille Tarot was born from a single artistic question: What might a Tarot de Marseille look like through the vision of Pamela “Pixie” Colman Smith?
-
-Guided by this inquiry, tarot artist Alejandro R. Rozan has created a deck that honors the structure of the Tarot de Marseille while embracing Pixie’s graphic sensibility and visual language.
-
-The deck invites an open and intutive way of reading, offering a bridge for readers familiar with the Rider-Waite-Smith tradition to explore the Tarot de Marseille without abandoning Pixie’s visual narrative.
-
-This edition contains 85 cards, including seven additional cards designed to expand the traditional framework and open new spaces for exploration and meaning.
-"""
-
 aspect_ratio = 0.583
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
 redistribution = "none"

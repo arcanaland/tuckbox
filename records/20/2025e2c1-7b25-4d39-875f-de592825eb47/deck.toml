@@ -10,7 +10,7 @@ published_date = "2010"
 artist = "Nicolas Conver, restored by Yoav Ben-Dov"
 packager = "Adam Fidel <adam@arcana.land>"
 
-description = "CBD Tarot de Marseille is a faithful reproduction of the traditional Tarot cards. It is based on the standard deck published in Marseille by Nicolas Conver in 1760."
+description = "A traditional Marseille deck original illustrated in 1760 by Nicolas Conver and restored by Dr. Yoav Ben-Dov in 2010."
 attribution = "CBD Tarot de Marseille by Dr. Yoav Ben-Dov, www.cbdtarot.com"
 license = "CC0-1.0"  # covers the palettes
 rights_status = "https://creativecommons.org/licenses/by-nc-sa/3.0/"  # covers the artwork

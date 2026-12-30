@@ -6,7 +6,7 @@ license = "CC0-1.0"
 artist = "James R. Eads"
 published_date = "2024"
 
-description = "Prisma Visions is based on the classic symbolism of Rider-Waite-Smith but with an impressionistic modern approach."
+description = "Brooding yet hopeful impressionistic illustrations from artist James R. Eads."
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"

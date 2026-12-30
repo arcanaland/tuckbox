@@ -14,8 +14,6 @@ derivation = "surrogate"
 
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
-description = "The *This Might Hurt Tarot* is a modern deck in the Rider-Waite-Smith tradition. Keeping time-honored symbolism and imagery, but losing the medieval context, this deck is designed to be easy to read and highly relatable. Images are modernized, diversity is embraced, and queerness is lovingly acknowledged."
-
 links = [{ rel = "homepage", url = "https://www.thismighthurttarot.com" }, { rel = "buy", url = "https://www.thismighthurttarot.com/order" }, { rel = "artist", url = "https://www.isabellarotman.com" }]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
 aspect_ratio = 0.582
