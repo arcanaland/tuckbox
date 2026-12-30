@@ -8,7 +8,10 @@ identifier = "land.arcana.decks/deck/bd6c1a73-1721-4930-9aed-a4750c0832c7"
 packager = "Adam Fidel <adam@arcana.land>"
 published_date = "2020"
 
-related = [{ rel = "surrogate_for", target = "land.arcana/deck/ascii-tarot-lawreka" }, { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+related = [
+    { rel = "surrogate_for", target = "land.arcana/deck/ascii-tarot-lawreka" },
+    { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }
+]
 pips = "scenic"
 aspect_ratio = 0.579
 artwork_language = ["en"]

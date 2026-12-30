@@ -19,7 +19,13 @@ derivation = "surrogate"
 
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
-links = [{ rel = "homepage", url = "https://www.rueandvervain.com/wisdom-of-pooh-tarot" }, { rel = "artist", url = "https://www.glaitcreations.com" }, { rel = "buy", url = "https://www.etsy.com/shop/RueAndVervainTarot" }, { rel = "publisher", url = "https://www.rueandvervain.com" }, { rel = "x_official_video", url = "https://www.youtube.com/watch?v=TemL3sPLoFs" }]
+links = [
+    { rel = "homepage", url = "https://www.rueandvervain.com/wisdom-of-pooh-tarot" },
+    { rel = "artist", url = "https://www.glaitcreations.com" },
+    { rel = "buy", url = "https://www.etsy.com/shop/RueAndVervainTarot" },
+    { rel = "publisher", url = "https://www.rueandvervain.com" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=TemL3sPLoFs" }
+]
 
 tags = ["nostalgia", "suit-renamed", "whimsical"]
 
