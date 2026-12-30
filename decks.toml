@@ -54,3 +54,8 @@ added = 2026-12-28
 name = "prisma-visions-tarot"
 id = "f0e95e7d-2d3e-41a4-a166-49f57ea44fd7"
 added = 2026-12-28
+
+[[deck]]
+name = "spirit-keepers-tarot-vitruvian-majors"
+id = "4c920253-626e-4470-a334-55daf74bddf3"
+added = 2026-12-29
