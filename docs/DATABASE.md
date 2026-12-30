@@ -194,10 +194,10 @@ A record's card list MUST be complete. A canonical card that the record neither 
 
 A record MAY link to external sources that show artwork for the deck. The following values of `rel` in `[deck].links` extend the registry in `DECK.md` §4.1.1:
 
-| `rel`              | The target is                                                              |
-| ------------------ | -------------------------------------------------------------------------- |
-| `x_official_video` | A video of the deck posted by the deck's publisher, artist or rights holder.              |
-| `x_card_list`      | A page or video that shows or lists the whole card list |
+| `rel`              | The target is                                                                |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `x_official_video` | A video of the deck posted by the deck's publisher, artist or rights holder. |
+| `x_card_list`      | A page or video that shows or lists the whole card list                      |
 
 - A record SHOULD have at most one link of each. It MAY have both.
 - `x_official_video` need not show the whole card list. Where it does, `x_card_list` isn't needed.
