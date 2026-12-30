@@ -37,6 +37,7 @@ wands = { name = "Wands" }
 [cards]
 "major_arcana.00:el_foolio" = { name = "El Foolio" }
 "major_arcana.06" = { name = "Precious Friends" }
+"major_arcana.12" = { name = "The Hanged Bear" }
 "major_arcana.22" = { name = "Pure Joy" }
 "major_arcana.23" = { name = "Bravery" }
 "major_arcana.24" = { name = "Togetherness" }
