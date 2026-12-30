@@ -15,3 +15,10 @@ path = ["records/**", "decks.toml", "merged.toml"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Adam Fidel"
 SPDX-License-Identifier = "CC0-1.0"
+
+# Adapted from the OpenStreetMap Foundation's Contributor Terms
+[[annotations]]
+path = "CONTRIBUTING.md"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Adam Fidel", "OpenStreetMap Foundation"]
+SPDX-License-Identifier = "CC-BY-SA-2.0"
