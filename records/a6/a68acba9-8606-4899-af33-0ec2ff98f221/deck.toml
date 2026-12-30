@@ -6,6 +6,7 @@ license = "CC0-1.0"
 artist = "Fabiana Belmonte"
 creator = "Cecilia Lattari"
 publisher = "U.S. Games Systems, Inc."
+published_date = "2025"
 packager = "Adam Fidel <adam@arcana.land>"
 aspect_ratio = 0.6
 card_size_mm = [76.2, 127.0]
@@ -24,4 +25,4 @@ publisher_sku = "MHT78"
 
 [app."land.arcana.decks"]
 swatch_source = "none"
-described_from = "Flip-through from publisher's official YouTube video."
+described_from = "Official YouTube"
