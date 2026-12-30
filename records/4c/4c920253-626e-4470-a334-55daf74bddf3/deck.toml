@@ -1,0 +1,101 @@
+# created by tuckbox
+
+[deck]
+schema_version = "2.0"
+name = "Spirit Keeper's Tarot (Vitruvian Majors)"
+identifier = "land.arcana.decks/deck/4c920253-626e-4470-a334-55daf74bddf3"
+license = "CC0-1.0"
+artist = "Benebell Wen"
+published_date = "2018-01-01"
+copyright = "Artwork © Benebell Wen"
+aspect_ratio = 0.608
+# Replace with the artwork's copyright status, such as
+# "https://rightsstatements.org/vocab/InC/1.0/" for a deck in copyright.
+rights_status = "https://rightsstatements.org/vocab/CNE/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "surrogate_for", target = "land.arcana/deck/spirit-keepers-tarot-majors" }]
+tags = ["black-and-white", "line-art", "majors-only", "partial-deck"]
+
+[cards."major_arcana.00"]
+name = "The Initiate"
+
+[cards."major_arcana.01"]
+name = "The Magus"
+
+[cards."major_arcana.02"]
+name = "The Priestess"
+
+[cards."major_arcana.03"]
+name = "The Empress"
+
+[cards."major_arcana.04"]
+name = "The Emperor"
+
+[cards."major_arcana.05"]
+name = "The Holy See"
+
+[cards."major_arcana.06"]
+name = "The Lovers"
+
+[cards."major_arcana.07"]
+name = "The Chariot"
+
+[cards."major_arcana.08"]
+name = "The Force"
+
+[cards."major_arcana.09"]
+name = "The Erudite"
+
+[cards."major_arcana.10"]
+name = "Wheel of Life"
+
+[cards."major_arcana.11"]
+name = "The Chancellor"
+
+[cards."major_arcana.12"]
+name = "The Outlaw"
+
+[cards."major_arcana.13"]
+name = "The Reaper"
+
+[cards."major_arcana.14"]
+name = "The Angel"
+
+[cards."major_arcana.15"]
+name = "The Demon"
+
+[cards."major_arcana.16"]
+name = "The Tower"
+
+[cards."major_arcana.17"]
+name = "The Healer"
+
+[cards."major_arcana.18"]
+name = "The Necromancer"
+
+[cards."major_arcana.19"]
+name = "The Warrior"
+
+[cards."major_arcana.20"]
+name = "Apocalypse"
+
+[cards."major_arcana.21"]
+name = "New World Order"
+
+[suits]
+cups = { name = "Chalices" }
+pentacles = { name = "Orbs" }
+swords = { name = "Swords" }
+wands = { name = "Scepters" }
+
+[ranks]
+ace = { name = "Ace" }
+king = { name = "Archangel" }
+
+[excluded_cards]
+cards = ["minor_arcana.wands.two", "minor_arcana.wands.three", "minor_arcana.wands.four", "minor_arcana.wands.five", "minor_arcana.wands.six", "minor_arcana.wands.seven", "minor_arcana.wands.eight", "minor_arcana.wands.nine", "minor_arcana.wands.ten", "minor_arcana.wands.page", "minor_arcana.wands.knight", "minor_arcana.wands.queen", "minor_arcana.cups.two", "minor_arcana.cups.three", "minor_arcana.cups.four", "minor_arcana.cups.five", "minor_arcana.cups.six", "minor_arcana.cups.seven", "minor_arcana.cups.eight", "minor_arcana.cups.nine", "minor_arcana.cups.ten", "minor_arcana.cups.page", "minor_arcana.cups.knight", "minor_arcana.cups.queen", "minor_arcana.swords.two", "minor_arcana.swords.three", "minor_arcana.swords.four", "minor_arcana.swords.five", "minor_arcana.swords.six", "minor_arcana.swords.seven", "minor_arcana.swords.eight", "minor_arcana.swords.nine", "minor_arcana.swords.ten", "minor_arcana.swords.page", "minor_arcana.swords.knight", "minor_arcana.swords.queen", "minor_arcana.pentacles.two", "minor_arcana.pentacles.three", "minor_arcana.pentacles.four", "minor_arcana.pentacles.five", "minor_arcana.pentacles.six", "minor_arcana.pentacles.seven", "minor_arcana.pentacles.eight", "minor_arcana.pentacles.nine", "minor_arcana.pentacles.ten", "minor_arcana.pentacles.page", "minor_arcana.pentacles.knight", "minor_arcana.pentacles.queen"]
+reason = "The free download is only Major Arcana + four Aces + four Kings."
+
+[app."land.arcana.decks"]
+swatch_source = "open-package"
