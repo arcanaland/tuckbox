@@ -54,3 +54,8 @@ added = 2026-12-28
 name = "prisma-visions-tarot"
 id = "f0e95e7d-2d3e-41a4-a166-49f57ea44fd7"
 added = 2026-12-28
+
+[[deck]]
+name = "magical-hours-tarot"
+id = "a68acba9-8606-4899-af33-0ec2ff98f221"
+added = 2026-12-30

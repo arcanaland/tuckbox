@@ -443,6 +443,17 @@ def test_unknown_app_key_fails(repo: Path) -> None:
     assert (DECK, SCHEMA) in rules(repo)
 
 
+def test_described_from_passes(repo: Path) -> None:
+    append(repo, DECK, 'described_from = "The packager\'s own copy"\n')
+    assert check_repository(repo) == []
+
+
+@pytest.mark.parametrize("value", ['""', '"  "', "true"])
+def test_bad_described_from_fails(repo: Path, value: str) -> None:
+    append(repo, DECK, f"described_from = {value}\n")
+    assert (DECK, SCHEMA) in rules(repo)
+
+
 # ---- rights status (DECK.md §6.9) ------------------------------------------------------------
 
 

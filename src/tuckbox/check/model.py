@@ -53,6 +53,7 @@ class AppTable(Strict):
 
     swatch_source: SwatchSource | None = None
     swatch_source_url: str | None = None
+    described_from: NonEmptyStr | None = None
 
 
 @dataclass(frozen=True)
