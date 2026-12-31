@@ -149,3 +149,8 @@ added = 2026-12-31
 name = "elemental-north-tarot"
 id = "342d82b6-61b0-4f78-b6a4-1ad1caa30261"
 added = 2026-12-31
+
+[[deck]]
+name = "encore-tarot"
+id = "0735e330-dd36-4c78-8c4f-9c4bc24fdb85"
+added = 2026-12-31
