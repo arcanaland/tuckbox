@@ -1,0 +1,67 @@
+[deck]
+schema_version = "2.0"
+name = "Allcento Tarot"
+identifier = "land.arcana.decks/deck/8a57a5d3-5e5e-4e0f-8242-f14a94ada86d"
+license = "CC0-1.0"
+artist = "Michael J. Auger"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2025"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5946
+card_size_mm = [69.85, 117.475]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/allcento-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=t0k-MQt3Um0", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712670"
+publisher_sku = "ALL100"
+
+[cards]
+"major_arcana.00" = { unnumbered = true }
+"major_arcana.06" = { name = "The Choice" }
+"major_arcana.08" = { name = "Justice" }
+"major_arcana.09" = { name = "Time" }
+"major_arcana.10" = { name = "The Wheel" }
+"major_arcana.11" = { name = "Fortitude" }
+"major_arcana.16" = { name = "The Thunderbolt" }
+"major_arcana.20" = { name = "Fame" }
+"major_arcana.21" = { name = "The World Soul" }
+"major_arcana.22" = { name = "The Vision" }
+"major_arcana.23" = { name = "The Falconer" }
+"major_arcana.24" = { name = "Prudence" }
+"major_arcana.25" = { name = "The Grail" }
+"major_arcana.26" = { name = "The Dragon" }
+"major_arcana.27" = { name = "Hope" }
+"major_arcana.28" = { name = "Faith" }
+"major_arcana.29" = { name = "Charity" }
+"major_arcana.pisces" = { name = "The Two Fishes", position = 30 }
+"major_arcana.aries" = { name = "The Ram", position = 31 }
+"major_arcana.cetus" = { name = "The Sea Monster", position = 32 }
+"major_arcana.taurus" = { name = "The Bull", position = 33 }
+"major_arcana.gemini" = { name = "The Twins", position = 34 }
+"major_arcana.cancer" = { name = "The Crab", position = 35 }
+"major_arcana.leo" = { name = "The Lion", position = 36 }
+"major_arcana.virgo" = { name = "The Maiden", position = 37 }
+"major_arcana.libra" = { name = "The Scales", position = 38 }
+"major_arcana.scorpio" = { name = "The Scorpion", position = 39 }
+"major_arcana.ophiuchus" = { name = "The Serpent Bearer", position = 40 }
+"major_arcana.sagittarius" = { name = "The Centaur", position = 41 }
+"major_arcana.capricorn" = { name = "The Sea Goat", position = 42 }
+"major_arcana.aquarius" = { name = "The Water Bearer", position = 43 }
+
+[suits]
+pentacles = { name = "Disks" }
+
+[ranks]
+knight = { name = "Chevalier" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
