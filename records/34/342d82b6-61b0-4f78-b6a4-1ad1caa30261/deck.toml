@@ -1,0 +1,47 @@
+[deck]
+schema_version = "2.0"
+name = "Elemental North Tarot"
+identifier = "land.arcana.decks/deck/342d82b6-61b0-4f78-b6a4-1ad1caa30261"
+license = "CC0-1.0"
+artist = "Amanda Noteman"
+creator = "C. A. Mallad"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6
+card_size_mm = [68.58, 114.3]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/elemental-north-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=NMeI14GKQHU", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712199"
+publisher_sku = "ENT78"
+
+[cards]
+"major_arcana.00" = { name = "Fool" }
+"major_arcana.01" = { name = "Magician" }
+"major_arcana.02" = { name = "High Priestess" }
+"major_arcana.03" = { name = "Empress" }
+"major_arcana.04" = { name = "Emperor" }
+"major_arcana.05" = { name = "Hierophant" }
+"major_arcana.06" = { name = "Lovers" }
+"major_arcana.07" = { name = "Chariot" }
+"major_arcana.09" = { name = "Hermit" }
+"major_arcana.12" = { name = "Hanged One" }
+"major_arcana.15" = { name = "Devil" }
+"major_arcana.16" = { name = "Tower" }
+"major_arcana.17" = { name = "Star" }
+"major_arcana.18" = { name = "Moon" }
+"major_arcana.19" = { name = "Sun" }
+"major_arcana.21" = { name = "World" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
