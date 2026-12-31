@@ -1,0 +1,39 @@
+[deck]
+schema_version = "2.0"
+name = "Barbara Walker Tarot"
+identifier = "land.arcana.decks/deck/f6dff774-af32-4ace-8c5d-bd13fce6c6d7"
+license = "CC0-1.0"
+artist = "Barbara G. Walker"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2017"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6216
+card_size_mm = [58.42, 93.98]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/barbara-walker-in-a-tin.html" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=wxgvS0mP_Fs", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781572818774"
+publisher_sku = "BWT78"
+
+[ranks]
+page = { name = "Princess" }
+knight = { name = "Prince" }
+
+[cards]
+"major_arcana.02" = { name = "The Papess" }
+"major_arcana.05" = { name = "The Pope" }
+"major_arcana.08" = { name = "Justice" }
+"major_arcana.11" = { name = "Strength" }
+"major_arcana.16" = { name = "The House of God" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
