@@ -20,6 +20,7 @@ links = [
     { rel = "artist", url = "https://www.isabellarotman.com" }
 ]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
+pips = "scenic"
 aspect_ratio = 0.582
 
 [deck.product_ids]

@@ -21,6 +21,7 @@ redistribution = "none"
 derivation = "surrogate"
 
 artwork_language = ["en"]
+pips = "emblematic"
 aspect_ratio = 0.6786
 card_size_mm = [95.0, 140.0]
 
