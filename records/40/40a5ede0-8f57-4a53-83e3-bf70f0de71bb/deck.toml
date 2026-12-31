@@ -1,0 +1,37 @@
+[deck]
+schema_version = "2.0"
+name = "Blood Moon Tarot"
+identifier = "land.arcana.decks/deck/40a5ede0-8f57-4a53-83e3-bf70f0de71bb"
+license = "CC0-1.0"
+artist = "Sam Guay"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2025"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.55
+card_size_mm = [69.85, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/blood-moon-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=FSBBrirBJEw", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712526"
+publisher_sku = "BMN78"
+
+[suits]
+wands = { name = "Skins" }
+cups = { name = "Songs" }
+swords = { name = "Dreams" }
+pentacles = { name = "Honey" }
+
+[cards]
+"major_arcana.10" = { name = "The Wheel" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"

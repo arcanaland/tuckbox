@@ -64,3 +64,8 @@ added = 2026-12-30
 name = "folklore-tarot"
 id = "fe2f1d5b-f548-4517-8006-3099344a0141"
 added = 2026-12-30
+
+[[deck]]
+name = "blood-moon-tarot"
+id = "40a5ede0-8f57-4a53-83e3-bf70f0de71bb"
+added = 2026-12-30
