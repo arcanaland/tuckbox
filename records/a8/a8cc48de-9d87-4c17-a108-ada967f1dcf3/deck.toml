@@ -1,0 +1,43 @@
+[deck]
+schema_version = "2.0"
+name = "Bee Tarot"
+identifier = "land.arcana.decks/deck/a8cc48de-9d87-4c17-a108-ada967f1dcf3"
+license = "CC0-1.0"
+artist = "Nadia Turner"
+creator = "Kristoffer Hughes"
+publisher = "Llewellyn Publications"
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738769981" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=Ugay_WVr3jY", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738769981"
+
+[suits]
+cups = { name = "Jars" }
+
+[ranks]
+page = { name = "Princess" }
+knight = { name = "Prince" }
+
+[cards]
+"major_arcana.00" = { name = "The Keeper" }
+"major_arcana.02" = { name = "The Melissae" }
+"major_arcana.05" = { name = "The Delphic Bee" }
+"major_arcana.06" = { name = "The Honeymoon" }
+"major_arcana.07" = { name = "The Barrow" }
+"major_arcana.10" = { name = "The Wheel" }
+"major_arcana.12" = { name = "The Hanged One" }
+"major_arcana.20" = { name = "Rebirth" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
