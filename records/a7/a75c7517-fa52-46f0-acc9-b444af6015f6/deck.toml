@@ -1,0 +1,28 @@
+[deck]
+schema_version = "2.0"
+name = "Black Seed Tarot"
+identifier = "land.arcana.decks/deck/a75c7517-fa52-46f0-acc9-b444af6015f6"
+license = "CC0-1.0"
+artist = "Theresa Hutch"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024-05"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6111
+card_size_mm = [69.85, 114.3]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/black-seed-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=KZCyDIZvcFk", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711871"
+publisher_sku = "BST79"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
