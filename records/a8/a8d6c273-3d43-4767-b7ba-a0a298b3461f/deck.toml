@@ -17,7 +17,8 @@ related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }
 links = [
     { rel = "homepage", url = "https://www.thismighthurttarot.com" },
     { rel = "buy", url = "https://www.thismighthurttarot.com/order" },
-    { rel = "artist", url = "https://www.isabellarotman.com" }
+    { rel = "artist", url = "https://www.isabellarotman.com" },
+    { rel = "x_card_list", url = "https://www.youtube.com/watch?v=EjDD0UrrBmg", title = "Flip-through" },
 ]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
 pips = "scenic"

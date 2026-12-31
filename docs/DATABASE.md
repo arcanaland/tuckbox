@@ -201,7 +201,9 @@ A record MAY link to external sources that show artwork for the deck. The follow
 
 - A record SHOULD have at most one link of each. It MAY have both.
 - `x_official_video` need not show the whole card list. Where it does, `x_card_list` isn't needed.
-- The link's `title` SHOULD be a user-written label and not the video's own title.
+- Where both a video and another page show the whole card list, `x_card_list` SHOULD be the video (prefer YouTube).
+- An application MAY embed the video at either link with its host's own player. It SHOULD NOT present an `x_card_list` video as the publisher's or artist's own.
+- The link's `title` SHOULD be a user-written label and not the video's own title. It SHOULD NOT name the video's creator.
 
 ## 4. `decks.toml`
 
