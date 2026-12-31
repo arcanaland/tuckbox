@@ -1,0 +1,29 @@
+[deck]
+schema_version = "2.0"
+name = "Woodland Fairy Tale Tarot"
+identifier = "land.arcana.decks/deck/5ecdbce2-502e-4c1f-8223-88cf76456723"
+license = "CC0-1.0"
+artist = "Giulia Varetto"
+creator = "Cecilia Lattari"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6
+card_size_mm = [76.2, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/woodland-fairytale-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=MZwgTB-2tV8", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711925"
+publisher_sku = "WFT78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
