@@ -1,0 +1,29 @@
+[deck]
+schema_version = "2.0"
+name = "Pastoral Tarot"
+identifier = "land.arcana.decks/deck/5c9e3d13-7a62-47b8-aa6a-3cf0e88f6ade"
+license = "CC0-1.0"
+artist = "Lisa Hunt"
+creator = "Lynn Araujo"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2022"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 1.5385  # horizontal
+card_size_mm = [127.0, 82.55]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/pastoral-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=C3hzSz3Nky0", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711116"
+publisher_sku = "PAS78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
