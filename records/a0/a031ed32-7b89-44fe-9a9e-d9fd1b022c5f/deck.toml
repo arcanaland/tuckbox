@@ -1,0 +1,29 @@
+[deck]
+schema_version = "2.0"
+name = "Caticorn Tarot"
+identifier = "land.arcana.decks/deck/a031ed32-7b89-44fe-9a9e-d9fd1b022c5f"
+license = "CC0-1.0"
+creator = "Pamela Chen"
+artist = "Delphine Dion"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5789
+card_size_mm = [69.85, 120.65]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/caticorn-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=BLPISD_R2Uc", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711970"
+publisher_sku = "CRN78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
