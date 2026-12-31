@@ -79,3 +79,8 @@ added = 2026-12-30
 name = "allcento-tarot"
 id = "8a57a5d3-5e5e-4e0f-8242-f14a94ada86d"
 added = 2026-12-30
+
+[[deck]]
+name = "black-ritual-tarot"
+id = "4d053728-5f9a-4c43-99e6-25d6057ee35e"
+added = 2026-12-30

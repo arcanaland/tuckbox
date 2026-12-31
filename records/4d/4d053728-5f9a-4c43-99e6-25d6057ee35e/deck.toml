@@ -1,0 +1,28 @@
+[deck]
+schema_version = "2.0"
+name = "Black Ritual Tarot"
+identifier = "land.arcana.decks/deck/4d053728-5f9a-4c43-99e6-25d6057ee35e"
+license = "CC0-1.0"
+artist = "Adam Zonca"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024-12"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5731
+card_size_mm = [66.675, 116.332]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/black-ritual-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=dd6gRbWdNF4", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711451"
+publisher_sku = "BRT78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
