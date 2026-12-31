@@ -1,0 +1,47 @@
+[deck]
+schema_version = "2.0"
+name = "Folklore Tarot"
+identifier = "land.arcana.decks/deck/fe2f1d5b-f548-4517-8006-3099344a0141"
+license = "CC0-1.0"
+artist = "Rowan Ortins"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2023-07"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "emblematic"
+aspect_ratio = 0.5789
+card_size_mm = [69.85, 120.65]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/folklore-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=rL3agsAz3mg", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711277"
+publisher_sku = "FLK78"
+
+[cards]
+"major_arcana.00" = { name = "Fool" }
+"major_arcana.01" = { name = "Magician" }
+"major_arcana.02" = { name = "Priestess" }
+"major_arcana.03" = { name = "Empress" }
+"major_arcana.04" = { name = "Emperor" }
+"major_arcana.05" = { name = "Hierophant" }
+"major_arcana.06" = { name = "Lovers" }
+"major_arcana.07" = { name = "Chariot" }
+"major_arcana.09" = { name = "Hermit" }
+"major_arcana.10" = { name = "Wheel" }
+"major_arcana.12" = { name = "Hangman" }
+"major_arcana.15" = { name = "Devil" }
+"major_arcana.16" = { name = "Tower" }
+"major_arcana.17" = { name = "Star" }
+"major_arcana.18" = { name = "Moon" }
+"major_arcana.19" = { name = "Sun" }
+"major_arcana.21" = { name = "World" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
