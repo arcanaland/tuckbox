@@ -1,0 +1,38 @@
+[deck]
+schema_version = "2.0"
+name = "Calandra Tarot"
+identifier = "land.arcana.decks/deck/627a4fc8-d0b3-48ee-b310-71ab8629f760"
+license = "CC0-1.0"
+artist = "Michael Calandra"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.55
+card_size_mm = [69.85, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/calandra-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=NejHdfDtMmM", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712205"
+publisher_sku = "CAL80"
+
+[cards."major_arcana.as_above"]
+artwork_language = ["zxx"]
+supplied_name = { lang = "en", source = "publisher", text = "As Above" }
+unnamed = true
+
+[cards."major_arcana.so_below"]
+artwork_language = ["zxx"]
+supplied_name = { lang = "en", source = "publisher", text = "So Below" }
+unnamed = true
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
