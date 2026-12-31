@@ -129,3 +129,8 @@ added = 2026-12-31
 name = "calandra-tarot"
 id = "627a4fc8-d0b3-48ee-b310-71ab8629f760"
 added = 2026-12-31
+
+[[deck]]
+name = "magicmakers-tarot"
+id = "306e0ab3-e013-4480-9241-b52d2ba0c084"
+added = 2026-12-31

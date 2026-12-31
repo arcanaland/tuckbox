@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Magicmakers Tarot"
+identifier = "land.arcana.decks/deck/306e0ab3-e013-4480-9241-b52d2ba0c084"
+license = "CC0-1.0"
+artist = "Paulina Fae"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2025"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6667
+card_size_mm = [76.2, 114.3]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/magicmakers-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=Y--yDKfwhGM", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712441"
+publisher_sku = "MAGM78"
+
+[cards]
+"major_arcana.05" = { name = "The Mentor" }
+"major_arcana.06" = { name = "Love" }
+"major_arcana.10" = { name = "The Wheel of Life" }
+"major_arcana.15" = { name = "The Djinn" }
+"major_arcana.20" = { name = "Renewal" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
