@@ -1,0 +1,33 @@
+[deck]
+schema_version = "2.0"
+name = "W.I.T.C.H. Tarot"
+identifier = "land.arcana.decks/deck/acbaa0e9-9609-4d29-bf8d-0ea4e4021060"
+license = "CC0-1.0"
+artist = "Silas Toball"
+creator = "Angi Sullins"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2026"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6
+card_size_mm = [76.2, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/w-i-t-c-h-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=sAcfCQgQm6o", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712946"
+publisher_sku = "WTCH78"
+
+[cards]
+"major_arcana.10" = { name = "The Wheel" }
+"major_arcana.12" = { name = "The Hanged One" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
