@@ -8,6 +8,7 @@ creator = "Cecilia Lattari"
 publisher = "U.S. Games Systems, Inc."
 published_date = "2025"
 packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
 aspect_ratio = 0.6
 card_size_mm = [76.2, 127.0]
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
