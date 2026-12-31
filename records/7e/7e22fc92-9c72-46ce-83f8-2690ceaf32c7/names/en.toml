@@ -1,0 +1,27 @@
+[metadata]
+source = "Suit and rank names from the booklet in the box."
+
+[name.card.minor_arcana]
+name_template = "{rank} of {suit}"
+
+[name.suit]
+wands = "Batons"
+cups = "Cups"
+swords = "Swords"
+pentacles = "Coins"
+
+[name.rank]
+ace = "Ace"
+two = "Two"
+three = "Three"
+four = "Four"
+five = "Five"
+six = "Six"
+seven = "Seven"
+eight = "Eight"
+nine = "Nine"
+ten = "Ten"
+page = "Page"
+knight = "Knight"
+queen = "Queen"
+king = "King"
