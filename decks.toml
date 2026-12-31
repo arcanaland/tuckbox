@@ -109,3 +109,8 @@ added = 2026-12-30
 name = "pastoral-tarot"
 id = "5c9e3d13-7a62-47b8-aa6a-3cf0e88f6ade"
 added = 2026-12-30
+
+[[deck]]
+name = "hedgewitch-tarot"
+id = "02639103-170b-4a35-9980-d4c5114cbbfd"
+added = 2026-12-31
