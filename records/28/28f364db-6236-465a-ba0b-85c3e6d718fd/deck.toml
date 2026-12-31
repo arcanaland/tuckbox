@@ -6,6 +6,7 @@ artist = "Tillie Walden"
 publisher = "Sterling Ethos"
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
 redistribution = "none"
+pips = "scenic"
 aspect_ratio = 0.5853
 links = [
     { rel = "homepage", url = "https://www.tilliewalden.com/tarot" },

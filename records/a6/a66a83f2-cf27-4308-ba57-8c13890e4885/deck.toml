@@ -10,6 +10,7 @@ copyright = "© 1995-2010 Andreas Schröter"
 attribution = "\"Aquatic Tarot\" by Andreas Schröter (http://www.aquatictarot.net), licensed under CC BY-NC-SA 3.0."
 description = "Vibrant water-color illustrations of the full 78-card deck by Andreas Schröter."
 
+pips = "scenic"
 aspect_ratio = 0.625
 
 related = [{ rel = "surrogate_for", target = "land.arcana/deck/aquatic-tarot" }]

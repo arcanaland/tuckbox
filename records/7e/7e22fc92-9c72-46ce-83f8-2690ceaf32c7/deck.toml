@@ -13,6 +13,7 @@ redistribution = "none"
 derivation = "surrogate"
 license = "CC0-1.0"
 
+pips = "emblematic"
 aspect_ratio = 0.5445
 related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
 links = [
