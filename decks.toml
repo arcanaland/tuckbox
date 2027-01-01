@@ -204,3 +204,8 @@ added = 2026-12-31
 name = "good-fortune-tarot"
 id = "2bf138e4-cea8-4734-b7e2-c5fddb6091f1"
 added = 2026-12-31
+
+[[deck]]
+name = "the-witches-thoth-tarot"
+id = "fb3310b0-26ad-4b5a-acec-49293c88f0a1"
+added = 2026-12-31

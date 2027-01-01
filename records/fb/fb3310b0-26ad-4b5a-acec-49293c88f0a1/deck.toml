@@ -1,0 +1,80 @@
+[deck]
+schema_version = "2.0"
+name = "The Witches' Thoth Tarot"
+identifier = "land.arcana.decks/deck/fb3310b0-26ad-4b5a-acec-49293c88f0a1"
+license = "CC0-1.0"
+artist = "Hope Doe"
+creator = "Jack Chanek"
+publisher = "Llewellyn Publications"
+published_date = "2026-12"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/thoth" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738773926" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=HRyg7cvUL58", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738773926"
+
+[ranks]
+page = { name = "Princess" }
+knight = { name = "Prince" }
+king = { name = "Knight" }
+
+[cards]
+"major_arcana.01" = { name = "The Magus" }
+"major_arcana.08" = { name = "Adjustment" }
+"major_arcana.10" = { name = "Fortune" }
+"major_arcana.11" = { name = "Lust" }
+"major_arcana.14" = { name = "Art" }
+"major_arcana.20" = { name = "The Aeon" }
+"major_arcana.21" = { name = "The Universe" }
+
+"minor_arcana.wands.two" = { inscription = "Dominion" }
+"minor_arcana.wands.three" = { inscription = "Virtue" }
+"minor_arcana.wands.four" = { inscription = "Completion" }
+"minor_arcana.wands.five" = { inscription = "Strife" }
+"minor_arcana.wands.six" = { inscription = "Victory" }
+"minor_arcana.wands.seven" = { inscription = "Valor" }
+"minor_arcana.wands.eight" = { inscription = "Swiftness" }
+"minor_arcana.wands.nine" = { inscription = "Strength" }
+"minor_arcana.wands.ten" = { inscription = "Oppression" }
+
+"minor_arcana.cups.two" = { inscription = "Love" }
+"minor_arcana.cups.three" = { inscription = "Abundance" }
+"minor_arcana.cups.four" = { inscription = "Luxury" }
+"minor_arcana.cups.five" = { inscription = "Disappointment" }
+"minor_arcana.cups.six" = { inscription = "Pleasure" }
+"minor_arcana.cups.seven" = { inscription = "Debauch" }
+"minor_arcana.cups.eight" = { inscription = "Indolence" }
+"minor_arcana.cups.nine" = { inscription = "Happiness" }
+"minor_arcana.cups.ten" = { inscription = "Satiety" }
+
+"minor_arcana.swords.two" = { inscription = "Peace" }
+"minor_arcana.swords.three" = { inscription = "Sorrow" }
+"minor_arcana.swords.four" = { inscription = "Truce" }
+"minor_arcana.swords.five" = { inscription = "Defeat" }
+"minor_arcana.swords.six" = { inscription = "Science" }
+"minor_arcana.swords.seven" = { inscription = "Futility" }
+"minor_arcana.swords.eight" = { inscription = "Interference" }
+"minor_arcana.swords.nine" = { inscription = "Cruelty" }
+"minor_arcana.swords.ten" = { inscription = "Ruin" }
+
+"minor_arcana.pentacles.two" = { inscription = "Change" }
+"minor_arcana.pentacles.three" = { inscription = "Works" }
+"minor_arcana.pentacles.four" = { inscription = "Power" }
+"minor_arcana.pentacles.five" = { inscription = "Worry" }
+"minor_arcana.pentacles.six" = { inscription = "Success" }
+"minor_arcana.pentacles.seven" = { inscription = "Failure" }
+"minor_arcana.pentacles.eight" = { inscription = "Prudence" }
+"minor_arcana.pentacles.nine" = { inscription = "Gain" }
+"minor_arcana.pentacles.ten" = { inscription = "Wealth" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
