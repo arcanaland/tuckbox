@@ -9,6 +9,7 @@ from conftest import MERGED_UID, UID, git
 from tuckbox.check import check_repository
 from tuckbox.check.failure import (
     ENTRY_CHANGED,
+    FLIP_THROUGH_UNLINKED,
     FOREIGN_FILE,
     IDENTIFIER_MISMATCH,
     IMAGE_FILE,
@@ -25,6 +26,7 @@ from tuckbox.check.failure import (
     NAME_NOT_SEGMENT,
     NAME_REASSIGNED,
     NAME_RESERVED,
+    NO_CARD_LIST_SOURCE,
     NO_DECK_TOML,
     NO_RIGHTS_STATUS,
     OPEN_PACKAGE_UNNAMED,
@@ -443,15 +445,61 @@ def test_unknown_app_key_fails(repo: Path) -> None:
     assert (DECK, SCHEMA) in rules(repo)
 
 
-def test_described_from_passes(repo: Path) -> None:
-    append(repo, DECK, 'described_from = "The packager\'s own copy"\n')
+# ---- card list source ------------------------------------------------------------------------
+
+
+def set_card_list_source(repo: Path, value: str) -> None:
+    old = 'card_list_source = "packager-owned-copy"\n'
+    edit(repo, DECK, old, f"card_list_source = {value}\n")
+
+
+def add_to_deck(repo: Path, line: str) -> None:
+    edit(repo, DECK, "[deck.product_ids]", f"{line}\n\n[deck.product_ids]")
+
+
+def test_missing_card_list_source_fails(repo: Path) -> None:
+    edit(repo, DECK, 'card_list_source = "packager-owned-copy"\n', "")
+    assert rules(repo) == {(DECK, NO_CARD_LIST_SOURCE)}
+
+
+def test_missing_app_table_fails(repo: Path) -> None:
+    text = (repo / DECK).read_text()
+    (repo / DECK).write_text(text.partition("[app.")[0])
+    assert (DECK, NO_CARD_LIST_SOURCE) in rules(repo)
+
+
+@pytest.mark.parametrize("value", ['""', '"Official YouTube"', '"none"', "true"])
+def test_bad_card_list_source_fails(repo: Path, value: str) -> None:
+    set_card_list_source(repo, value)
+    assert (DECK, SCHEMA) in rules(repo)
+
+
+def test_described_from_is_gone(repo: Path) -> None:
+    append(repo, DECK, 'described_from = "Official YouTube"\n')
+    assert (DECK, SCHEMA) in rules(repo)
+
+
+def test_flip_through_needs_a_link(repo: Path) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    assert (DECK, FLIP_THROUGH_UNLINKED) in rules(repo)
+
+
+def test_flip_through_with_only_a_shop_link_fails(repo: Path) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    add_to_deck(repo, 'links = [{ rel = "buy", url = "https://cups.example" }]')
+    assert (DECK, FLIP_THROUGH_UNLINKED) in rules(repo)
+
+
+@pytest.mark.parametrize("rel", ["x_official_video", "x_card_list"])
+def test_linked_flip_through_passes(repo: Path, rel: str) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    add_to_deck(repo, f'links = [{{ rel = "{rel}", url = "https://cups.example/video" }}]')
     assert check_repository(repo) == []
 
 
-@pytest.mark.parametrize("value", ['""', '"  "', "true"])
-def test_bad_described_from_fails(repo: Path, value: str) -> None:
-    append(repo, DECK, f"described_from = {value}\n")
-    assert (DECK, SCHEMA) in rules(repo)
+def test_card_list_from_open_package_needs_surrogate_for(repo: Path) -> None:
+    set_card_list_source(repo, '"open-package"')
+    assert (DECK, OPEN_PACKAGE_UNNAMED) in rules(repo)
 
 
 # ---- rights status (DECK.md §6.9) ------------------------------------------------------------

@@ -82,3 +82,4 @@ king = { name = "Roy" }
 
 [app."land.arcana.decks"]
 swatch_source = "open-package"
+card_list_source = "open-package"

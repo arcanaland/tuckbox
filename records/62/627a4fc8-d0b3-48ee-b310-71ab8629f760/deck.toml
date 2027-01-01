@@ -35,4 +35,4 @@ unnamed = true
 
 [app."land.arcana.decks"]
 swatch_source = "none"
-described_from = "Official YouTube"
+card_list_source = "flip-through"

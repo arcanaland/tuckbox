@@ -12,3 +12,4 @@ isbn = "9780000000002"
 
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
+card_list_source = "packager-owned-copy"

@@ -4,7 +4,9 @@ import re
 from collections.abc import Iterator
 
 from tuckbox.check.failure import (
+    FLIP_THROUGH_UNLINKED,
     IDENTIFIER_MISMATCH,
+    NO_CARD_LIST_SOURCE,
     NO_RIGHTS_STATUS,
     OPEN_PACKAGE_UNNAMED,
     PALETTE_WITHOUT_SOURCE,
@@ -75,9 +77,32 @@ def url_only_for_published_source(r: Record) -> Iterator[Failure]:
 
 
 def open_package_is_named(r: Record) -> Iterator[Failure]:
-    if r.app is not None and r.app.swatch_source == "open-package" and not r.deck.surrogate_for:
-        message = "swatch_source = 'open-package' requires surrogate_for"
-        yield r.fail(OPEN_PACKAGE_UNNAMED, message)
+    if r.app is None or r.deck.surrogate_for:
+        return
+
+    for key in ("swatch_source", "card_list_source"):
+        if getattr(r.app, key) == "open-package":
+            message = f"{key} = 'open-package' requires surrogate_for"
+            yield r.fail(OPEN_PACKAGE_UNNAMED, message)
+
+
+def has_card_list_source(r: Record) -> Iterator[Failure]:
+    if r.app is not None and r.app.card_list_source is None:
+        message = (
+            f"a record states {APP}.card_list_source: what its card list was checked against"
+        )
+        yield r.fail(NO_CARD_LIST_SOURCE, message)
+
+
+def flip_through_is_linked(r: Record) -> Iterator[Failure]:
+    if r.app is None or r.app.card_list_source != "flip-through":
+        return
+
+    if not any(link.rel in ("x_official_video", "x_card_list") for link in r.deck.links):
+        message = (
+            "card_list_source = 'flip-through' needs an x_official_video or x_card_list link"
+        )
+        yield r.fail(FLIP_THROUGH_UNLINKED, message)
 
 
 RULES = (
@@ -89,4 +114,6 @@ RULES = (
     published_source_has_url,
     url_only_for_published_source,
     open_package_is_named,
+    has_card_list_source,
+    flip_through_is_linked,
 )

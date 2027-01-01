@@ -10,7 +10,7 @@ from conftest import UID
 
 from tuckbox.build import OutputInSource, build_records, stamp_version
 from tuckbox.check import check_repository
-from tuckbox.check.failure import RIGHTS_NOT_EVALUATED
+from tuckbox.check.failure import NO_CARD_LIST_SOURCE, RIGHTS_NOT_EVALUATED
 from tuckbox.mint import UrlNameTaken, mint_record, slugify, url_name_candidates
 
 
@@ -54,9 +54,12 @@ def test_new_writes_record_and_name(repo: Path) -> None:
         "id": uid,
         "added": datetime.date(2026, 12, 13),
     }
-    # The skeleton leaves the one fact only a contributor can supply, and says so.
+    # The skeleton leaves the facts only a contributor can supply, and says so.
     rel = rdir.relative_to(repo).as_posix() + "/deck.toml"
-    assert {(f.path, f.rule) for f in check_repository(repo)} == {(rel, RIGHTS_NOT_EVALUATED)}
+    assert {(f.path, f.rule) for f in check_repository(repo)} == {
+        (rel, RIGHTS_NOT_EVALUATED),
+        (rel, NO_CARD_LIST_SOURCE),
+    }
 
 
 def test_new_fills_and_escapes_the_template(repo: Path) -> None:

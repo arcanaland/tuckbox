@@ -22,6 +22,9 @@ from tuckbox.manifest import (
 )
 from tuckbox.mint import PackageError, UrlNameTaken, mint_from_package
 
+# What a new record leaves for a person: saying what the card list was checked against
+TO_FILL_IN = ["DB214"]
+
 
 def record_of(repo: Path) -> tuple[Path, dict[str, Any]]:
     (directory,) = [p for p in (repo / "records").glob("??/*") if p.name != UID]
@@ -29,7 +32,7 @@ def record_of(repo: Path) -> tuple[Path, dict[str, Any]]:
         return directory, tomllib.load(f)
 
 
-def test_a_package_makes_a_record_that_passes(
+def test_a_package_makes_a_record_with_one_thing_to_fill_in(
     repo: Path, standard: Path, tmp_path: Path
 ) -> None:
     made = mint_from_package(repo, standard, "owned")
@@ -41,7 +44,7 @@ def test_a_package_makes_a_record_that_passes(
         "major_arcana.01",
         "major_arcana.extra",
     ]
-    assert check_repository(repo) == []
+    assert [f.rule for f in check_repository(repo)] == TO_FILL_IN
     (report,) = build_records(repo, [made.minted.uid], tmp_path / "out")
     assert report.ok
     assert report.diagnostics == []
@@ -157,7 +160,7 @@ def test_rights_holder_url(repo: Path, standard: Path) -> None:
         "swatch_source": "rights-holder-published",
         "swatch_source_url": "https://standard.example/press-kit",
     }
-    assert check_repository(repo) == []
+    assert [f.rule for f in check_repository(repo)] == TO_FILL_IN
 
 
 def test_swatches_none_writes_no_palettes(repo: Path, standard: Path) -> None:
@@ -169,7 +172,7 @@ def test_swatches_none_writes_no_palettes(repo: Path, standard: Path) -> None:
     # The extra card has no file in the record, so declaring it would be an error.
     assert list(record["cards"]) == ["major_arcana.00"]
     assert "card_backs" not in record
-    assert check_repository(repo) == []
+    assert [f.rule for f in check_repository(repo)] == TO_FILL_IN
 
 
 def test_an_arcana_land_package_defaults_to_open(repo: Path, package: Path) -> None:
@@ -180,7 +183,7 @@ def test_an_arcana_land_package_defaults_to_open(repo: Path, package: Path) -> N
     assert record["app"]["land.arcana.decks"] == {"swatch_source": "open-package"}
     # No rights_status in the package: the placeholder, so the check asks for one.
     assert deck["rights_status"] == "https://rightsstatements.org/vocab/CNE/1.0/"
-    assert [f.rule for f in check_repository(repo)] == ["DB212"]
+    assert [f.rule for f in check_repository(repo)] == ["DB212", *TO_FILL_IN]
 
 
 def test_a_tarotdeck_container(repo: Path, standard: Path, tmp_path: Path) -> None:
@@ -192,7 +195,7 @@ def test_a_tarotdeck_container(repo: Path, standard: Path, tmp_path: Path) -> No
     made = mint_from_package(repo, container, "owned")
     assert made.surrogates is not None
     assert made.surrogates.written == 4
-    assert check_repository(repo) == []
+    assert [f.rule for f in check_repository(repo)] == TO_FILL_IN
 
 
 def decks_toml_unchanged(repo: Path, before: str) -> None:
@@ -243,6 +246,10 @@ def run(*tokens: str) -> object:
 def test_cli_new(repo: Path, standard: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(repo)
     assert run("new", str(standard), "--swatches", "owned") == 0
+    assert run("check") == 1  # until card_list_source is filled in
+    directory, _ = record_of(repo)
+    with open(directory / "deck.toml", "a") as f:
+        f.write('card_list_source = "packager-owned-copy"\n')
     assert run("check") == 0
 
 
