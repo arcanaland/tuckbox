@@ -224,3 +224,8 @@ added = 2026-12-31
 name = "the-sealed-path-tarot"
 id = "99915045-8b23-44b2-bf44-bc7fcf29518b"
 added = 2027-01-01
+
+[[deck]]
+name = "tarot-of-the-alchemist"
+id = "d8a45493-6645-4bb5-9823-d9390ab0a4ba"
+added = 2027-01-01

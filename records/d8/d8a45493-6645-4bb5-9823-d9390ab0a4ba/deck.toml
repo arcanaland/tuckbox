@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Tarot of the Alchemist"
+identifier = "land.arcana.decks/deck/d8a45493-6645-4bb5-9823-d9390ab0a4ba"
+license = "CC0-1.0"
+artist = "Andrea Aste"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2026"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5
+card_size_mm = [63.5, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/tarot-of-the-alchemist" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=HQulH-Gf3K8", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646713028"
+publisher_sku = "TALC80"
+
+[suits]
+pentacles = { name = "Coins" }
+
+[cards]
+"major_arcana.mirror_in_the_mirror" = { name = "Mirror in the Mirror" }
+"major_arcana.the_stair_of_lost_steps" = { name = "The Stair of Lost Steps" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"
