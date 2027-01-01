@@ -25,6 +25,11 @@ class Relation(Strict):
     target: object = None
 
 
+class Link(Strict):
+    model_config = ConfigDict(extra="allow")
+    rel: object = None
+
+
 class DeckFacts(Strict):
     """The [deck] fields tuckbox's rules read."""
 
@@ -33,6 +38,7 @@ class DeckFacts(Strict):
     version: object = None  # only ever checked for absence
     rights_status: object = None
     related: list[Relation] = Field(default_factory=list)
+    links: list[Link] = Field(default_factory=list)
 
     @property
     def surrogate_for(self) -> list[object]:
@@ -46,6 +52,7 @@ class Manifest(Strict):
 
 
 SwatchSource = Literal["packager-owned-copy", "rights-holder-published", "open-package", "none"]
+CardListSource = Literal["flip-through", "packager-owned-copy", "open-package"]
 
 
 class AppTable(Strict):
@@ -53,7 +60,7 @@ class AppTable(Strict):
 
     swatch_source: SwatchSource | None = None
     swatch_source_url: str | None = None
-    described_from: NonEmptyStr | None = None
+    card_list_source: CardListSource | None = None
 
 
 @dataclass(frozen=True)

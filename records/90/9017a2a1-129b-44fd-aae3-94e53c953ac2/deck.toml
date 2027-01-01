@@ -70,3 +70,4 @@ number = "XVIIII"
 
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
+card_list_source = "packager-owned-copy"

@@ -148,13 +148,13 @@ Other `[app]` tables MAY be present and are not validated.
 
 ### 3.3 `[app."land.arcana.decks"]`
 
-This table holds the facts the database needs that `DECK.md` has no field for yet. It lives in the `[app]` table so that it travels inside the built package. It is OPTIONAL, and closed **DB103**.
+This table holds the facts the database needs that `DECK.md` has no field for yet. It lives in the `[app]` table so that it travels inside the built package. Every record MUST have it, and it is closed **DB103**.
 
 | Key                 | Type   | Meaning                                                        |
 | ------------------- | ------ | -------------------------------------------------------------- |
 | `swatch_source`     | string | Where the record's palettes came from. One of the values below |
 | `swatch_source_url` | string | The page a `rights-holder-published` palette came from         |
-| `described_from`    | string | How the [card list](#36-the-card-list) was verified            |
+| `card_list_source`  | string | What the [card list](#36-the-card-list) was checked against    |
 
 | `swatch_source`           | Meaning                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
@@ -163,15 +163,22 @@ This table holds the facts the database needs that `DECK.md` has no field for ye
 | `open-package`            | Extracted from the images of the package the record's `surrogate_for` names              |
 | `none`                    | The record has no palettes                                                               |
 
+| `card_list_source`    | The card list was checked against                       |
+| --------------------- | ------------------------------------------------------- |
+| `flip-through`        | A [flip-through](#36-the-card-list) of the deck         |
+| `packager-owned-copy` | A copy the record's packager owns                       |
+| `open-package`        | The package the record's `surrogate_for` names          |
+
 The rules:
 
 - If any surrogate file in the record has a non-empty `palette`, `swatch_source` MUST be present and MUST NOT be `none` **DB208**.
 - `rights-holder-published` MUST have a `swatch_source_url` starting `https://` **DB209**.
 - `swatch_source_url` MUST NOT be present with any other `swatch_source` **DB210**.
-- `open-package` MUST have a `surrogate_for` relation in `[deck].related` **DB211**.
-- `described_from` MUST NOT be blank **DB103**.
+- `open-package`, in either key, MUST have a `surrogate_for` relation in `[deck].related` **DB211**.
+- `card_list_source` MUST be present **DB214**.
+- `flip-through` MUST have an `x_official_video` or `x_card_list` link in `[deck].links` **DB213**.
 
-`described_from` is prose for people to read, such as "The packager's own copy". It is intended for a kind of source and not a specific copy. An application SHOULD show it as written and MUST NOT interpret it.
+`card_list_source` is a claim that a person made the check. Records in older releases don't have it, and for those an application MUST NOT infer a value from `swatch_source` or the links.
 
 > [[NOTE]]
 > These keys should move into `[deck]` once in a later `DECK.md` version.
@@ -192,6 +199,8 @@ A deck's card list is the canonical 78 cards, less any in `[excluded_cards]`, pl
 
 A record's card list MUST be complete. A canonical card that the record neither excludes nor renames is included in the deck with its standard name.
 
+A flip-through is a video that shows every card in the deck, one after another.
+
 A record MAY link to external sources that show artwork for the deck. The following values of `rel` in `[deck].links` extend the registry in `DECK.md` §4.1.1:
 
 | `rel`              | The target is                                                                |
@@ -200,9 +209,10 @@ A record MAY link to external sources that show artwork for the deck. The follow
 | `x_card_list`      | A page or video that shows or lists the whole card list                      |
 
 - A record SHOULD have at most one link of each. It MAY have both.
-- `x_official_video` need not show the whole card list. Where it does, `x_card_list` isn't needed.
+- `x_official_video` need not show the whole card list. Where it does, the record SHOULD NOT have an `x_card_list`.
 - Where both a video and another page show the whole card list, `x_card_list` SHOULD be the video (prefer YouTube).
 - An application MAY embed the video at either link with its host's own player. It SHOULD NOT present an `x_card_list` video as the publisher's or artist's own.
+- For a `card_list_source` of `flip-through`, the source is the `x_card_list` link if the record has one, and otherwise the `x_official_video`.
 - The link's `title` SHOULD be a user-written label and not the video's own title. It SHOULD NOT name the video's creator.
 
 ## 4. `decks.toml`
@@ -318,6 +328,8 @@ A release is a full build of one commit on `main`, without packages, published a
 | `DB210` | `swatch_source_url` with another source            | [§3.3](#33-applandarcanadecks)       |
 | `DB211` | `open-package` without `surrogate_for`             | [§3.3](#33-applandarcanadecks)       |
 | `DB212` | `rights_status` is *Copyright Not Evaluated*       | [§3.2](#32-decktoml)                 |
+| `DB213` | `flip-through` without a video link                | [§3.3](#33-applandarcanadecks)       |
+| `DB214` | No `card_list_source`                              | [§3.3](#33-applandarcanadecks)       |
 | `DB301` | A URL name isn't a segment                         | [§4](#4-deckstoml)                   |
 | `DB302` | A reserved URL name                                | [§4](#4-deckstoml)                   |
 | `DB303` | A URL name given to two records                    | [§4](#4-deckstoml)                   |
