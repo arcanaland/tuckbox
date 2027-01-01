@@ -1,0 +1,32 @@
+[deck]
+schema_version = "2.0"
+name = "Enchanted Forest Felines Tarot"
+identifier = "land.arcana.decks/deck/92cdeaaf-7aa5-4b52-9304-99d6fcc8a95e"
+license = "CC0-1.0"
+artist = "Iva Dukic"
+creator = "Jen Sankey"
+publisher = "Llewellyn Publications"
+published_date = "2024-12"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738774244" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=-g58KKsRXvI", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738774244"
+
+[suits]
+wands = { name = "Branches" }
+cups = { name = "Saucers" }
+swords = { name = "Dandelions" }
+pentacles = { name = "Mushrooms" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
