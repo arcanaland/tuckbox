@@ -1,0 +1,26 @@
+[deck]
+schema_version = "2.0"
+name = "Tarot of the Owls"
+identifier = "land.arcana.decks/deck/ea54fb66-16ef-406c-a748-7cce349def38"
+license = "CC0-1.0"
+artist = "Elisabeth Alba"
+creator = "Pamela Chen"
+publisher = "Llewellyn Publications"
+published_date = "2023-01"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738768212" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=mTHKJH7FGQM", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738768212"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
