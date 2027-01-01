@@ -1,0 +1,29 @@
+[deck]
+schema_version = "2.0"
+name = "Find Your Magic Tarot"
+identifier = "land.arcana.decks/deck/81dd7324-cf69-4784-bf7f-38d89ee7254a"
+license = "CC0-1.0"
+artist = "Sara Rotlich"
+creator = "Giulia Manzi"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.6
+card_size_mm = [76.2, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/find-your-magic-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=HMrwDtDqlzI", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712069"
+publisher_sku = "FYM78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
