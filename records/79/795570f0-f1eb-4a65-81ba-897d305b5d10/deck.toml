@@ -1,0 +1,28 @@
+[deck]
+schema_version = "2.0"
+name = "Universal Folk Tarot"
+identifier = "land.arcana.decks/deck/795570f0-f1eb-4a65-81ba-897d305b5d10"
+license = "CC0-1.0"
+artist = "Anita Inverarity"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024-03"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.65
+card_size_mm = [82.55, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/universal-folk-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=TlljRrTrNlA", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711611"
+publisher_sku = "UNVF78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
