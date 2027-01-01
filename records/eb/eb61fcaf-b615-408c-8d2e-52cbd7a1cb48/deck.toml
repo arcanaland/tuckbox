@@ -1,0 +1,34 @@
+[deck]
+schema_version = "2.0"
+name = "Stellar Vault Tarot"
+identifier = "land.arcana.decks/deck/eb61fcaf-b615-408c-8d2e-52cbd7a1cb48"
+license = "CC0-1.0"
+artist = "Amrei Hofstätter"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2025"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5826
+card_size_mm = [69.85, 119.89]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/stellar-vault-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=E_DlICt2wgo", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712519"
+publisher_sku = "SVT78"
+
+[ranks]
+page = { name = "Princess" }
+
+[cards]
+"major_arcana.20" = { name = "The Æon" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
