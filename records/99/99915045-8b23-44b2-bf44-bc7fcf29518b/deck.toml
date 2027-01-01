@@ -1,0 +1,69 @@
+[deck]
+schema_version = "2.0"
+name = "The Sealed Path Tarot"
+identifier = "land.arcana.decks/deck/99915045-8b23-44b2-bf44-bc7fcf29518b"
+license = "CC0-1.0"
+artist = "David Bergen"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2026"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.625
+card_size_mm = [74.93, 119.89]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/the-sealed-path-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=YHNBihoy1NQ", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712601"
+publisher_sku = "SEPT97"
+
+[suits]
+pentacles = { name = "Disks" }
+
+[suits.orbs]
+name = "Orbs"
+ranks = [
+    "ace",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "page",
+    "knight",
+    "queen",
+    "king",
+    "sage"
+]
+
+[ranks]
+page = { name = "Champion" }
+knight = { name = "Princess" }
+queen = { name = "Queen" }
+king = { name = "Shieldbearer" }
+sage = { name = "Sage" }
+
+[cards]
+"major_arcana.00" = { name = "The Portal" }
+"major_arcana.01" = { name = "The Pathfinder" }
+"major_arcana.05" = { name = "The High Priest" }
+"major_arcana.07" = { name = "The Carriage" }
+"major_arcana.09" = { name = "The Transforming Void" }
+"major_arcana.10" = { name = "The Great Wheel" }
+"major_arcana.12" = { name = "The Hanging Man" }
+"major_arcana.14" = { name = "Moderation" }
+"major_arcana.15" = { name = "The Scorned One" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"

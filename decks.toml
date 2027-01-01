@@ -219,3 +219,8 @@ added = 2026-12-31
 name = "tarot-of-the-owls"
 id = "ea54fb66-16ef-406c-a748-7cce349def38"
 added = 2026-12-31
+
+[[deck]]
+name = "the-sealed-path-tarot"
+id = "99915045-8b23-44b2-bf44-bc7fcf29518b"
+added = 2027-01-01
