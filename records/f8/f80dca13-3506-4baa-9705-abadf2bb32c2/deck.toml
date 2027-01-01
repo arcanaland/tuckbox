@@ -1,0 +1,47 @@
+[deck]
+schema_version = "2.0"
+name = "Fairy Tale Tarot"
+identifier = "land.arcana.decks/deck/f80dca13-3506-4baa-9705-abadf2bb32c2"
+license = "CC0-1.0"
+artist = "Lisa Hunt"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5789
+card_size_mm = [69.85, 120.65]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/fairy-tale-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=N3AIxAoAeTE", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646712137"
+publisher_sku = "FRTL78"
+
+[ranks]
+page = { name = "Princess" }
+knight = { name = "Prince" }
+
+[cards]
+"major_arcana.00" = { name = "Innocence" }
+"major_arcana.02" = { name = "The Sorceress" }
+"major_arcana.03" = { name = "The Fairy Godmother" }
+"major_arcana.04" = { name = "The Wise Old Man" }
+"major_arcana.05" = { name = "The Mentor" }
+"major_arcana.08" = { name = "Courage" }
+"major_arcana.10" = { name = "The Wheel" }
+"major_arcana.12" = { name = "Entrapment" }
+"major_arcana.13" = { name = "Transformation" }
+"major_arcana.15" = { name = "Temptation" }
+"major_arcana.16" = { name = "Deception" }
+"major_arcana.20" = { name = "Redemption" }
+"major_arcana.21" = { name = "Happily Ever After" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
