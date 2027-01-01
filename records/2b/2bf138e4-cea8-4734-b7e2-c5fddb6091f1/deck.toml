@@ -1,0 +1,30 @@
+[deck]
+schema_version = "2.0"
+name = "Good Fortune Tarot"
+identifier = "land.arcana.decks/deck/2bf138e4-cea8-4734-b7e2-c5fddb6091f1"
+license = "CC0-1.0"
+artist = "Jessica Roux"
+creator = "Barbara Moore"
+publisher = "Llewellyn Publications"
+published_date = "2024"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738772639" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=zpuK-cmBPnc", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738772639"
+
+[cards]
+"major_arcana.00" = { unnumbered = true }
+"major_arcana.13" = { unnamed = true }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
