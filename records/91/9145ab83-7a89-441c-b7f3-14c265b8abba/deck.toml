@@ -1,0 +1,27 @@
+[deck]
+schema_version = "2.0"
+name = "Star Maiden Tarot"
+identifier = "land.arcana.decks/deck/9145ab83-7a89-441c-b7f3-14c265b8abba"
+license = "CC0-1.0"
+artist = "Hannah Kirchen"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024-05"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+card_size_mm = [70, 120]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/star-maiden-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=t7vpVWp8n6g", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711758"
+publisher_sku = "STAR78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"
