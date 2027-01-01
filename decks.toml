@@ -179,3 +179,8 @@ added = 2026-12-31
 name = "stellar-vault-tarot"
 id = "eb61fcaf-b615-408c-8d2e-52cbd7a1cb48"
 added = 2026-12-31
+
+[[deck]]
+name = "auset-gypsy-tarot"
+id = "1898c575-bfb2-4dce-97af-008cc9c4cb00"
+added = 2026-12-31
