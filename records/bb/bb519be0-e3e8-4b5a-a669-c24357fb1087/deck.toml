@@ -1,0 +1,28 @@
+[deck]
+schema_version = "2.0"
+name = "Erenberg Tarot"
+identifier = "land.arcana.decks/deck/bb519be0-e3e8-4b5a-a669-c24357fb1087"
+license = "CC0-1.0"
+artist = "Steve Erenberg"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2024-02"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5765
+card_size_mm = [69.85, 121.16]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/erenberg-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=PGcqsKMVHyQ", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9781646711741"
+publisher_sku = "ERBG78"
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"

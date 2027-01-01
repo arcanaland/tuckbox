@@ -164,3 +164,8 @@ added = 2026-12-31
 name = "fairy-tale-tarot"
 id = "f80dca13-3506-4baa-9705-abadf2bb32c2"
 added = 2026-12-31
+
+[[deck]]
+name = "erenberg-tarot"
+id = "bb519be0-e3e8-4b5a-a669-c24357fb1087"
+added = 2026-12-31
