@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Faery Wheel Tarot"
+identifier = "land.arcana.decks/deck/7d1339b4-48c6-4fca-abcb-eabf5393c74a"
+license = "CC0-1.0"
+artist = "Emily Fiegenschuh"
+creator = "Leeza Robertson"
+publisher = "Llewellyn Publications"
+published_date = "2026"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738757643" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=4wY80KJNg6M", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780738757643"
+
+[ranks]
+page = { name = "Apprentice" }
+queen = { name = "Faery Godmother" }
+
+[cards]
+"major_arcana.02" = { name = "The Oracle" }
+"major_arcana.10" = { name = "The Wheel of Fate" }
+"major_arcana.12" = { name = "The Hanged Fae" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
