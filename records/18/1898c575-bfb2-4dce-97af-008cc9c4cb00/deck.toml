@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Auset Gypsy Tarot"
+identifier = "land.arcana.decks/deck/1898c575-bfb2-4dce-97af-008cc9c4cb00"
+license = "CC0-1.0"
+artist = "Rebecca Stotsenburgh, Heather Scott"
+creator = "James Jacob Pierri"
+publisher = "REDFeather"
+published_date = "2021-06"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "emblematic"
+aspect_ratio = 0.7
+card_size_mm = [88.9, 127.0]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://redfeathermbs.com/products/auset-gypsy-tarot" },
+    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=OvCknDJQ9P0", title = "Flip-through" },
+]
+
+[deck.product_ids]
+isbn = "9780764361524"
+
+[suits]
+pentacles = { name = "Coins" }
+
+[ranks]
+page = { name = "Prince/ess" }
+knight = { name = "Cavalier" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+described_from = "Official YouTube"
