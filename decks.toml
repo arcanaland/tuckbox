@@ -154,3 +154,8 @@ added = 2026-12-31
 name = "encore-tarot"
 id = "0735e330-dd36-4c78-8c4f-9c4bc24fdb85"
 added = 2026-12-31
+
+[[deck]]
+name = "florana-tarot"
+id = "eafc98e5-5a86-4267-806d-639aa6c9217a"
+added = 2026-12-31
