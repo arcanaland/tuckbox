@@ -41,7 +41,6 @@ from tuckbox.check.failure import (
     SELF_MERGE,
     URL_WITHOUT_PUBLISHED,
     VERSION_IN_SOURCE,
-    VIDEO_AS_LINK,
     VIDEO_NOT_HTTPS,
     VIDEO_REPEATED,
 )
@@ -561,11 +560,6 @@ def test_video_listed_twice_fails(repo: Path) -> None:
     add_video(repo)
     add_video(repo, "trailer")
     assert rules(repo) == {(DECK, VIDEO_REPEATED)}
-
-
-def test_official_video_link_fails(repo: Path) -> None:
-    add_to_deck(repo, 'links = [{ rel = "x_official_video", url = "https://cups.example/v" }]')
-    assert rules(repo) == {(DECK, VIDEO_AS_LINK)}
 
 
 def test_card_list_link_passes(repo: Path) -> None:

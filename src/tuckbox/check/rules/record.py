@@ -15,7 +15,6 @@ from tuckbox.check.failure import (
     RIGHTS_NOT_EVALUATED,
     URL_WITHOUT_PUBLISHED,
     VERSION_IN_SOURCE,
-    VIDEO_AS_LINK,
     VIDEO_NOT_HTTPS,
     VIDEO_REPEATED,
     Failure,
@@ -120,12 +119,6 @@ def videos_are_listed_once(r: Record) -> Iterator[Failure]:
             yield r.fail(VIDEO_REPEATED, f"{url} is listed {count} times")
 
 
-def no_video_link(r: Record) -> Iterator[Failure]:
-    if any(link.rel == "x_official_video" for link in r.deck.links):
-        message = f"x_official_video is no longer a link: list the video in {APP}.videos"
-        yield r.fail(VIDEO_AS_LINK, message)
-
-
 RULES = (
     identifier_is_directory,
     no_version,
@@ -139,5 +132,4 @@ RULES = (
     flip_through_is_listed,
     videos_are_https,
     videos_are_listed_once,
-    no_video_link,
 )

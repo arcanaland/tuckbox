@@ -28,7 +28,6 @@ NO_CARD_LIST_SOURCE: Final = "DB214"
 # DB215 and DB216 are spoken for
 VIDEO_NOT_HTTPS: Final = "DB217"
 VIDEO_REPEATED: Final = "DB218"
-VIDEO_AS_LINK: Final = "DB219"
 
 # Section 3: decks.toml
 NAME_NOT_SEGMENT: Final = "DB301"

@@ -207,7 +207,7 @@ A record MAY link to a page, such as a gallery, that shows or lists the whole ca
 | ------------- | ------------------------------------------------------------------- |
 | `x_card_list` | A page that shows or lists the whole card list, and isn't a video   |
 
-- A record SHOULD have at most one. Videos go in [§3.7](#37-videos).
+- A record SHOULD have at most one.
 - The link's `title` SHOULD be a user-written label.
 
 ### 3.7 Videos
@@ -235,25 +235,22 @@ Each entry has exactly these keys **DB103**:
 | `artist`    | The deck's artist or creator, including one who publishes the deck themselves                      |
 | `creator`   | Anyone else                                                                                        |
 
-| `kind`         | The video                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `flip-through` | Shows every card in the deck, one after another                                                 |
-| `trailer`      | Was made to present the deck, such as a stylized or campaign video, even if it shows every card |
-| `partial`      | Is anything else, or nobody has watched all of it                                               |
+| `kind`         | The video                                                          |
+| -------------- | ------------------------------------------------------------------ |
+| `flip-through` | Shows every card in the deck                                       |
+| `trailer`      | Was made to present the deck, such as a stylized or campaign video |
+| `partial`      | Is anything else                                                   |
 
 The rules:
 
 - `url` MUST start with `https://` **DB217**.
 - A record MUST NOT list the same `url` twice **DB218**.
-- `[deck].links` MUST NOT have an `x_official_video`, which this table replaced **DB219**.
 - A video SHOULD show the edition that the record describes.
 - The entries are in order of preference. Every `flip-through` SHOULD come before the other kinds.
 - For a `card_list_source` of `flip-through`, the source is the first `flip-through`.
 - An application MAY embed a video with its host's own player. It SHOULD NOT present a `creator` video as the publisher's or artist's own.
 
 `posted_by` and `kind` are claims that a person checked who posted the video and, unless it's `partial`, watched all of it.
-
-Records in older releases have no `videos`. They link to a video with `x_official_video` or `x_card_list` in `[deck].links`.
 
 ## 4. `decks.toml`
 
@@ -372,7 +369,6 @@ A release is a full build of one commit on `main`, without packages, published a
 | `DB214` | No `card_list_source`                              | [§3.3](#33-applandarcanadecks)       |
 | `DB217` | A video without an https URL                       | [§3.7](#37-videos)                   |
 | `DB218` | A video listed twice                               | [§3.7](#37-videos)                   |
-| `DB219` | A video in `[deck].links` as `x_official_video`    | [§3.7](#37-videos)                   |
 | `DB301` | A URL name isn't a segment                         | [§4](#4-deckstoml)                   |
 | `DB302` | A reserved URL name                                | [§4](#4-deckstoml)                   |
 | `DB303` | A URL name given to two records                    | [§4](#4-deckstoml)                   |
