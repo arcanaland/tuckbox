@@ -72,6 +72,11 @@ swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
 
 [[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=pGijoKc4YBc"
+posted_by = "creator"
+kind = "flip-through"
+
+[[app."land.arcana.decks".videos]]
 url = "https://www.youtube.com/watch?v=7pc1MLsE7a0"
 posted_by = "artist"
 kind = "trailer"
