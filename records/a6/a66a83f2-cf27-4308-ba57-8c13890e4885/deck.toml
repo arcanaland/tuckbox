@@ -3,6 +3,7 @@ schema_version = "2.0"
 identifier = "land.arcana.decks/deck/a66a83f2-cf27-4308-ba57-8c13890e4885"
 name = "Aquatic Tarot"
 artist = "Andreas Schröter"
+published_date = "1995"
 
 license = "CC0-1.0"
 rights_status = "https://creativecommons.org/licenses/by-nc-sa/3.0/"
@@ -13,7 +14,10 @@ description = "Vibrant water-color illustrations of the full 78-card deck by And
 pips = "scenic"
 aspect_ratio = 0.625
 
-related = [{ rel = "surrogate_for", target = "land.arcana/deck/aquatic-tarot" }]
+related = [
+    { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+    { rel = "surrogate_for", target = "land.arcana/deck/aquatic-tarot" },
+]
 links = [{ rel = "homepage", url = "http://www.aquatictarot.net/" }]
 tags = ["water-color", "dreamy", "rider-waite-smith"]
 

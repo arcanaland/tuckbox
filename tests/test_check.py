@@ -28,6 +28,8 @@ from tuckbox.check.failure import (
     NAME_RESERVED,
     NO_CARD_LIST_SOURCE,
     NO_DECK_TOML,
+    NO_PATTERN,
+    NO_PUBLISHED_DATE,
     NO_RIGHTS_STATUS,
     OPEN_PACKAGE_UNNAMED,
     OUTSIDE_RECORD,
@@ -435,9 +437,9 @@ def test_open_package_with_surrogate_for_passes(repo: Path) -> None:
     edit(
         repo,
         DECK,
-        "[deck.product_ids]",
-        'related = [{ rel = "surrogate_for", target = "land.arcana/deck/example-tarot" }]\n\n'
-        "[deck.product_ids]",
+        'related = [{ rel = "pattern"',
+        'related = [{ rel = "surrogate_for", target = "land.arcana/deck/example-tarot" }, '
+        '{ rel = "pattern"',
     )
     assert check_repository(repo) == []
 
@@ -592,3 +594,18 @@ def test_undetermined_rights_pass(repo: Path) -> None:
     uri = "https://rightsstatements.org/vocab/UND/1.0/"
     edit(repo, DECK, "https://rightsstatements.org/vocab/InC/1.0/", uri)
     assert check_repository(repo) == []
+
+
+# ---- pattern and published date (DECK.md §4.1.2.1, §4.1.6) -----------------------------------
+
+
+def test_missing_pattern_warns(repo: Path) -> None:
+    edit(repo, DECK, 'rel = "pattern"', 'rel = "derived_from"')
+    (found,) = check_repository(repo)
+    assert (found.rule, found.is_warning) == (NO_PATTERN, True)
+
+
+def test_missing_published_date_warns(repo: Path) -> None:
+    edit(repo, DECK, 'published_date = "2020"\n', "")
+    (found,) = check_repository(repo)
+    assert (found.rule, found.is_warning) == (NO_PUBLISHED_DATE, True)

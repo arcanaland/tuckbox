@@ -6,6 +6,8 @@ license = "CC0-1.0"
 rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
 redistribution = "none"
 derivation = "surrogate"
+published_date = "2020"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 
 [deck.product_ids]
 isbn = "9780000000002"

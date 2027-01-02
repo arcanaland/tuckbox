@@ -141,6 +141,8 @@ Every record directory MUST contain `deck.toml` **DB204**.
 - `[deck].version` MUST NOT be present. The build stamps it ([§7](#7-building-informative)) **DB206**.
 - `[deck].rights_status` MUST be present. It states the rights in the artwork, which `license` doesn't cover (`DECK.md` §6.9, §8.4) **DB207**.
 - `[deck].rights_status` MUST NOT be RightsStatements.org's *Copyright Not Evaluated*, `http://rightsstatements.org/vocab/CNE/1.0/` or the same with `https`. A new record starts with it as a placeholder, and the contributor replaces it with what they found **DB212**.
+- `[deck].related` SHOULD have a `pattern` relation (`DECK.md` §4.1.2.1) **DB220**. A deck that follows no named pattern has none.
+- `[deck].published_date` SHOULD be present (`DECK.md` §4.1.6) **DB221**. A year is enough.
 
 Other `[app]` tables MAY be present and are not validated.
 
@@ -346,6 +348,8 @@ A release is a full build of one commit on `main`, without packages, published a
 
 `tuckbox check` judges the tree against [§2](#2-the-repository)–[§6](#6-append-only-tables) and reports one line per failure: the path, the rule code and a message. It reads no pixels.
 
+A broken SHOULD is a warning. It's reported the same way, marked `warning:`, and doesn't fail the check.
+
 | Code    | Failure                                            | Section                              |
 | ------- | -------------------------------------------------- | ------------------------------------ |
 | `DB101` | A table file is missing                            | [§2.1](#21-layout)                   |
@@ -369,6 +373,8 @@ A release is a full build of one commit on `main`, without packages, published a
 | `DB214` | No `card_list_source`                              | [§3.3](#33-applandarcanadecks)       |
 | `DB217` | A video without an https URL                       | [§3.7](#37-videos)                   |
 | `DB218` | A video listed twice                               | [§3.7](#37-videos)                   |
+| `DB220` | No `pattern` relation (warning)                    | [§3.2](#32-decktoml)                 |
+| `DB221` | No `published_date` (warning)                      | [§3.2](#32-decktoml)                 |
 | `DB301` | A URL name isn't a segment                         | [§4](#4-deckstoml)                   |
 | `DB302` | A reserved URL name                                | [§4](#4-deckstoml)                   |
 | `DB303` | A URL name given to two records                    | [§4](#4-deckstoml)                   |

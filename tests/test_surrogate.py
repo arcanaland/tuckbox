@@ -79,9 +79,9 @@ def test_cli_surrogate_holds_an_open_package_record_to_its_package(
         manifest.read_text()
         .replace('"packager-owned-copy"', '"open-package"')
         .replace(
-            "[deck.product_ids]",
-            'related = [{ rel = "surrogate_for", target = "land.arcana/deck/another" }]\n\n'
-            "[deck.product_ids]",
+            'related = [{ rel = "pattern"',
+            'related = [{ rel = "surrogate_for", target = "land.arcana/deck/another" }, '
+            '{ rel = "pattern"',
         )
     )
     monkeypatch.chdir(repo)
@@ -89,6 +89,18 @@ def test_cli_surrogate_holds_an_open_package_record_to_its_package(
     manifest.write_text(manifest.read_text().replace("land.arcana/deck/another", PACKAGE_ID))
     assert run("surrogate", str(package), UID) == 0
     assert run("check") == 0
+
+
+def test_cli_check_passes_with_warnings(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    manifest = record(repo) / "deck.toml"
+    manifest.write_text(manifest.read_text().replace('published_date = "2020"\n', ""))
+    monkeypatch.chdir(repo)
+    assert run("check") == 0
+    captured = capsys.readouterr()
+    assert "warning: DB221" in captured.out
+    assert "1 warning(s)" in captured.err
 
 
 def test_cli_outside_a_repo_is_a_usage_error(

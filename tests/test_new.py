@@ -183,7 +183,7 @@ def test_an_arcana_land_package_defaults_to_open(repo: Path, package: Path) -> N
     assert record["app"]["land.arcana.decks"] == {"swatch_source": "open-package"}
     # No rights_status in the package: the placeholder, so the check asks for one.
     assert deck["rights_status"] == "https://rightsstatements.org/vocab/CNE/1.0/"
-    assert [f.rule for f in check_repository(repo)] == ["DB212", *TO_FILL_IN]
+    assert [f.rule for f in check_repository(repo)] == ["DB212", *TO_FILL_IN, "DB220", "DB221"]
 
 
 def test_a_tarotdeck_container(repo: Path, standard: Path, tmp_path: Path) -> None:

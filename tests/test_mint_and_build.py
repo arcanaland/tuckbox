@@ -10,7 +10,12 @@ from conftest import UID
 
 from tuckbox.build import OutputInSource, build_records, stamp_version
 from tuckbox.check import check_repository
-from tuckbox.check.failure import NO_CARD_LIST_SOURCE, RIGHTS_NOT_EVALUATED
+from tuckbox.check.failure import (
+    NO_CARD_LIST_SOURCE,
+    NO_PATTERN,
+    NO_PUBLISHED_DATE,
+    RIGHTS_NOT_EVALUATED,
+)
 from tuckbox.mint import UrlNameTaken, mint_record, slugify, url_name_candidates
 
 
@@ -59,6 +64,8 @@ def test_new_writes_record_and_name(repo: Path) -> None:
     assert {(f.path, f.rule) for f in check_repository(repo)} == {
         (rel, RIGHTS_NOT_EVALUATED),
         (rel, NO_CARD_LIST_SOURCE),
+        (rel, NO_PATTERN),
+        (rel, NO_PUBLISHED_DATE),
     }
 
 
@@ -193,9 +200,9 @@ def test_build_fails_on_a_validation_error(repo: Path, tmp_path: Path) -> None:
     deck = repo / "records" / "11" / UID / "deck.toml"
     deck.write_text(
         deck.read_text().replace(
-            "[deck.product_ids]",
-            'related = [{ rel = "surrogate_for", target = "Not An Identifier" }]\n\n'
-            "[deck.product_ids]",
+            'related = [{ rel = "pattern"',
+            'related = [{ rel = "surrogate_for", target = "Not An Identifier" }, '
+            '{ rel = "pattern"',
         )
     )
     (report,) = build_records(repo, out_dir=tmp_path)
