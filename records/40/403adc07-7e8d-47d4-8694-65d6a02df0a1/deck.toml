@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Deviant Moon Tarot"
+identifier = "land.arcana.decks/deck/403adc07-7e8d-47d4-8694-65d6a02df0a1"
+license = "CC0-1.0"
+artist = "Patrick Valenza"
+publisher = "U.S. Games Systems, Inc."
+published_date = "2014-01"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5116
+card_size_mm = [67.056, 131.064]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.usgamesinc.com/tarot-and-inspiration/deviant-moon-tarot-borderless-edition.html" },
+]
+
+[deck.product_ids]
+isbn = "9781572817715"
+publisher_sku = "BDM78"
+
+[cards]
+"major_arcana.13" = { unnamed = true }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=g4f8qPu48cU"
+posted_by = "creator"
+kind = "flip-through"
