@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Modern Witch Tarot"
+identifier = "land.arcana.decks/deck/630b5f70-8204-4b39-974c-a5b52197180c"
+license = "CC0-1.0"
+artist = "Lisa Sterle"
+publisher = "Sterling Ethos"
+published_date = "2019-11-05"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5833
+card_size_mm = [70, 120]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.hachettebookgroup.com/titles/lisa-sterle/the-modern-witch-tarot-deck/9781454938682/" },
+]
+
+[deck.product_ids]
+isbn = "9781454938682"
+
+[cards]
+"major_arcana.12" = { name = "The Hanged One" }
+"minor_arcana.swords.ten" = { name = "Everything is Fine" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=dYWrPmiJk_k"
+posted_by = "creator"
+kind = "flip-through"

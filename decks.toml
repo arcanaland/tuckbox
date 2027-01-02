@@ -234,3 +234,18 @@ added = 2027-01-01
 name = "star-maiden-tarot"
 id = "9145ab83-7a89-441c-b7f3-14c265b8abba"
 added = 2027-01-01
+
+[[deck]]
+name = "modern-witch-tarot"
+id = "630b5f70-8204-4b39-974c-a5b52197180c"
+added = 2027-01-01
+
+[[deck]]
+name = "the-wild-unknown-tarot"
+id = "4f544fac-fb53-472c-a358-e90558d2feca"
+added = 2027-01-01
+
+[[deck]]
+name = "light-seers-tarot"
+id = "f0108891-25bb-42b4-80cb-6429e93eb3f2"
+added = 2027-01-01
