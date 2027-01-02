@@ -8,6 +8,8 @@ from tuckbox.check.failure import (
     FLIP_THROUGH_UNLISTED,
     IDENTIFIER_MISMATCH,
     NO_CARD_LIST_SOURCE,
+    NO_PATTERN,
+    NO_PUBLISHED_DATE,
     NO_RIGHTS_STATUS,
     OPEN_PACKAGE_UNNAMED,
     PALETTE_WITHOUT_SOURCE,
@@ -119,6 +121,16 @@ def videos_are_listed_once(r: Record) -> Iterator[Failure]:
             yield r.fail(VIDEO_REPEATED, f"{url} is listed {count} times")
 
 
+def has_pattern(r: Record) -> Iterator[Failure]:
+    if not r.deck.has_pattern:
+        yield r.fail(NO_PATTERN, "no rel = 'pattern' in [deck].related")
+
+
+def has_published_date(r: Record) -> Iterator[Failure]:
+    if r.deck.published_date is None:
+        yield r.fail(NO_PUBLISHED_DATE, "no [deck].published_date: a year is enough")
+
+
 RULES = (
     identifier_is_directory,
     no_version,
@@ -132,4 +144,6 @@ RULES = (
     flip_through_is_listed,
     videos_are_https,
     videos_are_listed_once,
+    has_pattern,
+    has_published_date,
 )

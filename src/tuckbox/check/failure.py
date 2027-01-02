@@ -28,6 +28,9 @@ NO_CARD_LIST_SOURCE: Final = "DB214"
 # DB215 and DB216 are spoken for
 VIDEO_NOT_HTTPS: Final = "DB217"
 VIDEO_REPEATED: Final = "DB218"
+# DB219 is retired
+NO_PATTERN: Final = "DB220"
+NO_PUBLISHED_DATE: Final = "DB221"
 
 # Section 3: decks.toml
 NAME_NOT_SEGMENT: Final = "DB301"
@@ -49,6 +52,9 @@ MERGED_UNKNOWN: Final = "DB406"
 ENTRY_CHANGED: Final = "DB501"
 RESERVED_REMOVED: Final = "DB502"
 
+# Reported, but they don't fail the check
+WARNINGS: Final = frozenset({NO_PATTERN, NO_PUBLISHED_DATE})
+
 
 @dataclass(frozen=True, order=True)
 class Failure:
@@ -56,6 +62,11 @@ class Failure:
     rule: str
     message: str
 
+    @property
+    def is_warning(self) -> bool:
+        return self.rule in WARNINGS
+
     @override
     def __str__(self) -> str:
-        return f"{self.path}: {self.rule} {self.message}"
+        level = "warning: " if self.is_warning else ""
+        return f"{self.path}: {level}{self.rule} {self.message}"

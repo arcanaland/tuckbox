@@ -37,12 +37,17 @@ class DeckFacts(Strict):
     identifier: object = None
     version: object = None  # only ever checked for absence
     rights_status: object = None
+    published_date: object = None
     related: list[Relation] = Field(default_factory=list)
     links: list[Link] = Field(default_factory=list)
 
     @property
     def surrogate_for(self) -> list[object]:
         return [r.target for r in self.related if r.rel == "surrogate_for"]
+
+    @property
+    def has_pattern(self) -> bool:
+        return any(r.rel == "pattern" for r in self.related)
 
 
 class Manifest(Strict):

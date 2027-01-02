@@ -44,9 +44,14 @@ def check(*, base: str | None = None) -> int:
     base
         The ref decks.toml and merged.toml may only append to. Default: main, then origin/main.
     """
-    failures = check_repository(_repository_root_or_exit(), base)
-    for f in failures:
+    found = check_repository(_repository_root_or_exit(), base)
+    for f in found:
         print(f)
+
+    failures = [f for f in found if not f.is_warning]
+    warnings = len(found) - len(failures)
+    if warnings:
+        print(f"\n{warnings} warning(s)", file=sys.stderr)
 
     if failures:
         print(f"\n{len(failures)} failure(s)", file=sys.stderr)
