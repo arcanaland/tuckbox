@@ -22,6 +22,7 @@
   - [3.4 Surrogate Files](#34-surrogate-files)
   - [3.5 Name Files](#35-name-files)
   - [3.6 The Card List](#36-the-card-list)
+  - [3.7 Videos](#37-videos)
 - [4. `decks.toml`](#4-deckstoml)
 - [5. `merged.toml`](#5-mergedtoml)
 - [6. Append-Only Tables](#6-append-only-tables)
@@ -150,11 +151,12 @@ Other `[app]` tables MAY be present and are not validated.
 
 This table holds the facts the database needs that `DECK.md` has no field for yet. It lives in the `[app]` table so that it travels inside the built package. Every record MUST have it, and it is closed **DB103**.
 
-| Key                 | Type   | Meaning                                                        |
-| ------------------- | ------ | -------------------------------------------------------------- |
-| `swatch_source`     | string | Where the record's palettes came from. One of the values below |
-| `swatch_source_url` | string | The page a `rights-holder-published` palette came from         |
-| `card_list_source`  | string | What the [card list](#36-the-card-list) was checked against    |
+| Key                 | Type            | Meaning                                                        |
+| ------------------- | --------------- | -------------------------------------------------------------- |
+| `swatch_source`     | string          | Where the record's palettes came from. One of the values below |
+| `swatch_source_url` | string          | The page a `rights-holder-published` palette came from         |
+| `card_list_source`  | string          | What the [card list](#36-the-card-list) was checked against    |
+| `videos`            | array of tables | [Videos](#37-videos) of the deck                               |
 
 | `swatch_source`           | Meaning                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
@@ -165,7 +167,7 @@ This table holds the facts the database needs that `DECK.md` has no field for ye
 
 | `card_list_source`    | The card list was checked against                       |
 | --------------------- | ------------------------------------------------------- |
-| `flip-through`        | A [flip-through](#36-the-card-list) of the deck         |
+| `flip-through`        | A [flip-through](#37-videos) of the deck                |
 | `packager-owned-copy` | A copy the record's packager owns                       |
 | `open-package`        | The package the record's `surrogate_for` names          |
 
@@ -176,7 +178,7 @@ The rules:
 - `swatch_source_url` MUST NOT be present with any other `swatch_source` **DB210**.
 - `open-package`, in either key, MUST have a `surrogate_for` relation in `[deck].related` **DB211**.
 - `card_list_source` MUST be present **DB214**.
-- `flip-through` MUST have an `x_official_video` or `x_card_list` link in `[deck].links` **DB213**.
+- `flip-through` MUST have a video with a `kind` of `flip-through` in `videos` **DB213**.
 
 `card_list_source` is a claim that a person made the check. Records in older releases don't have it, and for those an application MUST NOT infer a value from `swatch_source` or the links.
 
@@ -199,21 +201,56 @@ A deck's card list is the canonical 78 cards, less any in `[excluded_cards]`, pl
 
 A record's card list MUST be complete. A canonical card that the record neither excludes nor renames is included in the deck with its standard name.
 
-A flip-through is a video that shows every card in the deck, one after another.
+A record MAY link to a page, such as a gallery, that shows or lists the whole card list. `x_card_list` extends the `rel` registry in `DECK.md` §4.1.1:
 
-A record MAY link to external sources that show artwork for the deck. The following values of `rel` in `[deck].links` extend the registry in `DECK.md` §4.1.1:
+| `rel`         | The target is                                                       |
+| ------------- | ------------------------------------------------------------------- |
+| `x_card_list` | A page that shows or lists the whole card list, and isn't a video   |
 
-| `rel`              | The target is                                                                |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `x_official_video` | A video of the deck posted by the deck's publisher, artist or rights holder. |
-| `x_card_list`      | A page or video that shows or lists the whole card list                      |
+- A record SHOULD have at most one.
+- The link's `title` SHOULD be a user-written label.
 
-- A record SHOULD have at most one link of each. It MAY have both.
-- `x_official_video` need not show the whole card list. Where it does, the record SHOULD NOT have an `x_card_list`.
-- Where both a video and another page show the whole card list, `x_card_list` SHOULD be the video (prefer YouTube).
-- An application MAY embed the video at either link with its host's own player. It SHOULD NOT present an `x_card_list` video as the publisher's or artist's own.
-- For a `card_list_source` of `flip-through`, the source is the `x_card_list` link if the record has one, and otherwise the `x_official_video`.
-- The link's `title` SHOULD be a user-written label and not the video's own title. It SHOULD NOT name the video's creator.
+### 3.7 Videos
+
+A record MAY list videos of its deck, each as an entry in `[[app."land.arcana.decks".videos]]`:
+
+```toml
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=uXoKUzngUls"
+posted_by = "publisher"
+kind = "flip-through"
+```
+
+Each entry has exactly these keys **DB103**:
+
+| Key         | Type   | Meaning                                       |
+| ----------- | ------ | --------------------------------------------- |
+| `url`       | string | The video's page                              |
+| `posted_by` | string | Who posted the video. One of the values below |
+| `kind`      | string | What the video is. One of the values below    |
+
+| `posted_by` | The video was posted by                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `publisher` | The deck's publisher, in any edition, or another rights holder who isn't the artist                |
+| `artist`    | The deck's artist or creator, including one who publishes the deck themselves                      |
+| `creator`   | Anyone else                                                                                        |
+
+| `kind`         | The video                                                          |
+| -------------- | ------------------------------------------------------------------ |
+| `flip-through` | Shows every card in the deck                                       |
+| `trailer`      | Was made to present the deck, such as a stylized or campaign video |
+| `partial`      | Is anything else                                                   |
+
+The rules:
+
+- `url` MUST start with `https://` **DB217**.
+- A record MUST NOT list the same `url` twice **DB218**.
+- A video SHOULD show the edition that the record describes.
+- The entries are in order of preference. Every `flip-through` SHOULD come before the other kinds.
+- For a `card_list_source` of `flip-through`, the source is the first `flip-through`.
+- An application MAY embed a video with its host's own player. It SHOULD NOT present a `creator` video as the publisher's or artist's own.
+
+`posted_by` and `kind` are claims that a person checked who posted the video and, unless it's `partial`, watched all of it.
 
 ## 4. `decks.toml`
 
@@ -328,8 +365,10 @@ A release is a full build of one commit on `main`, without packages, published a
 | `DB210` | `swatch_source_url` with another source            | [§3.3](#33-applandarcanadecks)       |
 | `DB211` | `open-package` without `surrogate_for`             | [§3.3](#33-applandarcanadecks)       |
 | `DB212` | `rights_status` is *Copyright Not Evaluated*       | [§3.2](#32-decktoml)                 |
-| `DB213` | `flip-through` without a video link                | [§3.3](#33-applandarcanadecks)       |
+| `DB213` | `flip-through` without its video                   | [§3.3](#33-applandarcanadecks)       |
 | `DB214` | No `card_list_source`                              | [§3.3](#33-applandarcanadecks)       |
+| `DB217` | A video without an https URL                       | [§3.7](#37-videos)                   |
+| `DB218` | A video listed twice                               | [§3.7](#37-videos)                   |
 | `DB301` | A URL name isn't a segment                         | [§4](#4-deckstoml)                   |
 | `DB302` | A reserved URL name                                | [§4](#4-deckstoml)                   |
 | `DB303` | A URL name given to two records                    | [§4](#4-deckstoml)                   |

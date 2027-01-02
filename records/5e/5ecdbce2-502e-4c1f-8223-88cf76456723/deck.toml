@@ -17,7 +17,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 links = [
     { rel = "buy", url = "https://www.usgamesinc.com/woodland-fairytale-tarot" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=MZwgTB-2tV8", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -27,3 +26,8 @@ publisher_sku = "WFT78"
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=MZwgTB-2tV8"
+posted_by = "publisher"
+kind = "flip-through"

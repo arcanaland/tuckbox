@@ -18,7 +18,6 @@ links = [
     { rel = "homepage", url = "https://www.thismighthurttarot.com" },
     { rel = "buy", url = "https://www.thismighthurttarot.com/order" },
     { rel = "artist", url = "https://www.isabellarotman.com" },
-    { rel = "x_card_list", url = "https://www.youtube.com/watch?v=EjDD0UrrBmg", title = "Flip-through" },
 ]
 tags = ["inclusive", "diverse", "queer", "extra-cards"]
 pips = "scenic"
@@ -64,3 +63,8 @@ reversible = true
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=EjDD0UrrBmg"
+posted_by = "creator"
+kind = "flip-through"

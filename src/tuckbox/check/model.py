@@ -53,6 +53,14 @@ class Manifest(Strict):
 
 SwatchSource = Literal["packager-owned-copy", "rights-holder-published", "open-package", "none"]
 CardListSource = Literal["flip-through", "packager-owned-copy", "open-package"]
+PostedBy = Literal["publisher", "artist", "creator"]
+VideoKind = Literal["flip-through", "trailer", "partial"]
+
+
+class Video(Strict):
+    url: str
+    posted_by: PostedBy
+    kind: VideoKind
 
 
 class AppTable(Strict):
@@ -61,6 +69,7 @@ class AppTable(Strict):
     swatch_source: SwatchSource | None = None
     swatch_source_url: str | None = None
     card_list_source: CardListSource | None = None
+    videos: list[Video] = Field(default_factory=list)
 
 
 @dataclass(frozen=True)

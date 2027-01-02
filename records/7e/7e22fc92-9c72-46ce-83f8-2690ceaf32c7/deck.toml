@@ -20,7 +20,6 @@ links = [
     { rel = "homepage", url = "https://www.kittenchops.com" },
     { rel = "artist", url = "https://www.instagram.com/kittenchops_illustration" },
     { rel = "buy", url = "https://www.kittenchops.com/shop" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=rZexE70hKek", title = "Flip-through" }
 ]
 
 [cards."major_arcana.00"]
@@ -123,3 +122,8 @@ name_template = "{rank} de {suit}"
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=rZexE70hKek"
+posted_by = "artist"
+kind = "flip-through"
