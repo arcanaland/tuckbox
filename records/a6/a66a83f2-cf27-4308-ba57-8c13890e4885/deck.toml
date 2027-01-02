@@ -25,3 +25,8 @@ violence_bloodshed = "mild"
 [app."land.arcana.decks"]
 swatch_source = "open-package"
 card_list_source = "open-package"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=_2dXBt6U_d0"
+posted_by = "creator"
+kind = "flip-through"

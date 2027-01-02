@@ -15,7 +15,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 links = [
     { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738774244" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=-g58KKsRXvI", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -30,3 +29,8 @@ pentacles = { name = "Mushrooms" }
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=-g58KKsRXvI"
+posted_by = "publisher"
+kind = "flip-through"

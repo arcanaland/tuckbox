@@ -15,7 +15,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/thoth" }]
 links = [
     { rel = "buy", url = "https://www.llewellyn.com/product.php?ean=9780738773926" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=HRyg7cvUL58", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -78,3 +77,8 @@ king = { name = "Knight" }
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=HRyg7cvUL58"
+posted_by = "publisher"
+kind = "flip-through"

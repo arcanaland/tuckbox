@@ -27,7 +27,6 @@ card_size_mm = [95.0, 140.0]
 
 links = [
     { rel = "buy", url = "https://www.tarotworld.com/product/aleister-crowley-thoth-tarot-deluxe-edition-english-gb/" },
-    { rel = "x_card_list", url = "https://www.youtube.com/watch?v=8mGclCsCHoU", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -129,3 +128,8 @@ king = { name = "Knight" }
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=8mGclCsCHoU"
+posted_by = "creator"
+kind = "flip-through"

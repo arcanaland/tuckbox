@@ -1,10 +1,11 @@
 """Validation rules for individual records"""
 
 import re
+from collections import Counter
 from collections.abc import Iterator
 
 from tuckbox.check.failure import (
-    FLIP_THROUGH_UNLINKED,
+    FLIP_THROUGH_UNLISTED,
     IDENTIFIER_MISMATCH,
     NO_CARD_LIST_SOURCE,
     NO_RIGHTS_STATUS,
@@ -14,6 +15,9 @@ from tuckbox.check.failure import (
     RIGHTS_NOT_EVALUATED,
     URL_WITHOUT_PUBLISHED,
     VERSION_IN_SOURCE,
+    VIDEO_AS_LINK,
+    VIDEO_NOT_HTTPS,
+    VIDEO_REPEATED,
     Failure,
 )
 from tuckbox.check.model import Record
@@ -94,15 +98,32 @@ def has_card_list_source(r: Record) -> Iterator[Failure]:
         yield r.fail(NO_CARD_LIST_SOURCE, message)
 
 
-def flip_through_is_linked(r: Record) -> Iterator[Failure]:
+def flip_through_is_listed(r: Record) -> Iterator[Failure]:
     if r.app is None or r.app.card_list_source != "flip-through":
         return
 
-    if not any(link.rel in ("x_official_video", "x_card_list") for link in r.deck.links):
-        message = (
-            "card_list_source = 'flip-through' needs an x_official_video or x_card_list link"
-        )
-        yield r.fail(FLIP_THROUGH_UNLINKED, message)
+    if not any(v.kind == "flip-through" for v in r.app.videos):
+        message = "card_list_source = 'flip-through' needs a video with kind = 'flip-through'"
+        yield r.fail(FLIP_THROUGH_UNLISTED, message)
+
+
+def videos_are_https(r: Record) -> Iterator[Failure]:
+    for video in r.app.videos if r.app is not None else ():
+        if not video.url.startswith("https://"):
+            yield r.fail(VIDEO_NOT_HTTPS, f"a video needs an https url, not {video.url!r}")
+
+
+def videos_are_listed_once(r: Record) -> Iterator[Failure]:
+    counts = Counter(v.url for v in r.app.videos) if r.app is not None else Counter[str]()
+    for url, count in counts.items():
+        if count > 1:
+            yield r.fail(VIDEO_REPEATED, f"{url} is listed {count} times")
+
+
+def no_video_link(r: Record) -> Iterator[Failure]:
+    if any(link.rel == "x_official_video" for link in r.deck.links):
+        message = f"x_official_video is no longer a link: list the video in {APP}.videos"
+        yield r.fail(VIDEO_AS_LINK, message)
 
 
 RULES = (
@@ -115,5 +136,8 @@ RULES = (
     url_only_for_published_source,
     open_package_is_named,
     has_card_list_source,
-    flip_through_is_linked,
+    flip_through_is_listed,
+    videos_are_https,
+    videos_are_listed_once,
+    no_video_link,
 )

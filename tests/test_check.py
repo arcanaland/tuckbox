@@ -9,7 +9,7 @@ from conftest import MERGED_UID, UID, git
 from tuckbox.check import check_repository
 from tuckbox.check.failure import (
     ENTRY_CHANGED,
-    FLIP_THROUGH_UNLINKED,
+    FLIP_THROUGH_UNLISTED,
     FOREIGN_FILE,
     IDENTIFIER_MISMATCH,
     IMAGE_FILE,
@@ -41,6 +41,9 @@ from tuckbox.check.failure import (
     SELF_MERGE,
     URL_WITHOUT_PUBLISHED,
     VERSION_IN_SOURCE,
+    VIDEO_AS_LINK,
+    VIDEO_NOT_HTTPS,
+    VIDEO_REPEATED,
 )
 
 RDIR = f"records/11/{UID}"
@@ -479,27 +482,95 @@ def test_described_from_is_gone(repo: Path) -> None:
     assert (DECK, SCHEMA) in rules(repo)
 
 
-def test_flip_through_needs_a_link(repo: Path) -> None:
-    set_card_list_source(repo, '"flip-through"')
-    assert (DECK, FLIP_THROUGH_UNLINKED) in rules(repo)
-
-
-def test_flip_through_with_only_a_shop_link_fails(repo: Path) -> None:
-    set_card_list_source(repo, '"flip-through"')
-    add_to_deck(repo, 'links = [{ rel = "buy", url = "https://cups.example" }]')
-    assert (DECK, FLIP_THROUGH_UNLINKED) in rules(repo)
-
-
-@pytest.mark.parametrize("rel", ["x_official_video", "x_card_list"])
-def test_linked_flip_through_passes(repo: Path, rel: str) -> None:
-    set_card_list_source(repo, '"flip-through"')
-    add_to_deck(repo, f'links = [{{ rel = "{rel}", url = "https://cups.example/video" }}]')
-    assert check_repository(repo) == []
-
-
 def test_card_list_from_open_package_needs_surrogate_for(repo: Path) -> None:
     set_card_list_source(repo, '"open-package"')
     assert (DECK, OPEN_PACKAGE_UNNAMED) in rules(repo)
+
+
+# ---- videos ----------------------------------------------------------------------------------
+
+
+def add_video(
+    repo: Path,
+    kind: str = "flip-through",
+    posted_by: str = "publisher",
+    url: str = "https://cups.example/video",
+) -> None:
+    append(
+        repo,
+        DECK,
+        '\n[[app."land.arcana.decks".videos]]\n'
+        f'url = "{url}"\nposted_by = "{posted_by}"\nkind = "{kind}"\n',
+    )
+
+
+def test_flip_through_source_needs_a_video(repo: Path) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    assert rules(repo) == {(DECK, FLIP_THROUGH_UNLISTED)}
+
+
+@pytest.mark.parametrize("kind", ["trailer", "partial"])
+def test_flip_through_source_needs_a_flip_through(repo: Path, kind: str) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    add_video(repo, kind)
+    assert rules(repo) == {(DECK, FLIP_THROUGH_UNLISTED)}
+
+
+def test_flip_through_source_with_a_trailer_first_passes(repo: Path) -> None:
+    set_card_list_source(repo, '"flip-through"')
+    add_video(repo, "trailer", "artist", "https://cups.example/trailer")
+    add_video(repo)
+    assert check_repository(repo) == []
+
+
+@pytest.mark.parametrize("kind", ["flip-through", "trailer", "partial"])
+@pytest.mark.parametrize("posted_by", ["publisher", "artist", "creator"])
+def test_video_passes_with_any_card_list_source(repo: Path, kind: str, posted_by: str) -> None:
+    add_video(repo, kind, posted_by)
+    assert check_repository(repo) == []
+
+
+@pytest.mark.parametrize(
+    ("kind", "posted_by"), [("review", "publisher"), ("flip-through", "someone")]
+)
+def test_unknown_video_value_fails(repo: Path, kind: str, posted_by: str) -> None:
+    add_video(repo, kind, posted_by)
+    assert (DECK, SCHEMA) in rules(repo)
+
+
+@pytest.mark.parametrize("key", ["url", "posted_by", "kind"])
+def test_video_needs_every_key(repo: Path, key: str) -> None:
+    add_video(repo)
+    lines = (repo / DECK).read_text().splitlines(keepends=True)
+    (repo / DECK).write_text("".join(x for x in lines if not x.startswith(f"{key} =")))
+    assert (DECK, SCHEMA) in rules(repo)
+
+
+def test_unknown_video_key_fails(repo: Path) -> None:
+    add_video(repo)
+    append(repo, DECK, 'title = "Flip-through"\n')
+    assert (DECK, SCHEMA) in rules(repo)
+
+
+def test_video_without_https_fails(repo: Path) -> None:
+    add_video(repo, url="http://cups.example/video")
+    assert rules(repo) == {(DECK, VIDEO_NOT_HTTPS)}
+
+
+def test_video_listed_twice_fails(repo: Path) -> None:
+    add_video(repo)
+    add_video(repo, "trailer")
+    assert rules(repo) == {(DECK, VIDEO_REPEATED)}
+
+
+def test_official_video_link_fails(repo: Path) -> None:
+    add_to_deck(repo, 'links = [{ rel = "x_official_video", url = "https://cups.example/v" }]')
+    assert rules(repo) == {(DECK, VIDEO_AS_LINK)}
+
+
+def test_card_list_link_passes(repo: Path) -> None:
+    add_to_deck(repo, 'links = [{ rel = "x_card_list", url = "https://cups.example/cards" }]')
+    assert check_repository(repo) == []
 
 
 # ---- rights status (DECK.md §6.9) ------------------------------------------------------------

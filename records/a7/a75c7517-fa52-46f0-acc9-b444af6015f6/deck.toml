@@ -16,7 +16,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 links = [
     { rel = "buy", url = "https://www.usgamesinc.com/black-seed-tarot" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=KZCyDIZvcFk", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -26,3 +25,8 @@ publisher_sku = "BST79"
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=KZCyDIZvcFk"
+posted_by = "publisher"
+kind = "flip-through"

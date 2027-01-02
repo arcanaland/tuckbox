@@ -16,7 +16,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
 links = [
     { rel = "buy", url = "https://www.usgamesinc.com/allcento-tarot" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=t0k-MQt3Um0", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -65,3 +64,8 @@ knight = { name = "Chevalier" }
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=t0k-MQt3Um0"
+posted_by = "publisher"
+kind = "flip-through"

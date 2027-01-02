@@ -16,7 +16,6 @@ derivation = "surrogate"
 related = [{ rel = "pattern", target = "land.arcana/pattern/tarot-de-marseille" }]
 links = [
     { rel = "buy", url = "https://www.usgamesinc.com/barbara-walker-in-a-tin.html" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=wxgvS0mP_Fs", title = "Flip-through" },
 ]
 
 [deck.product_ids]
@@ -37,3 +36,8 @@ knight = { name = "Prince" }
 [app."land.arcana.decks"]
 swatch_source = "none"
 card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=wxgvS0mP_Fs"
+posted_by = "publisher"
+kind = "flip-through"

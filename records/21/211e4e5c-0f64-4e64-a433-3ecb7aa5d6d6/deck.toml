@@ -24,7 +24,6 @@ links = [
     { rel = "artist", url = "https://www.glaitcreations.com" },
     { rel = "buy", url = "https://www.etsy.com/shop/RueAndVervainTarot" },
     { rel = "publisher", url = "https://www.rueandvervain.com" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=TemL3sPLoFs" }
 ]
 
 tags = ["nostalgia", "suit-renamed", "whimsical"]
@@ -49,3 +48,8 @@ wands = { name = "Wands" }
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=TemL3sPLoFs"
+posted_by = "publisher"
+kind = "flip-through"

@@ -17,7 +17,6 @@ derivation = "surrogate"
 links = [
     { rel = "homepage", url = "https://prismavisions.com/" },
     { rel = "buy", url = "https://prismavisions.com/collections/shop-all" },
-    { rel = "x_official_video", url = "https://www.youtube.com/watch?v=0yAZjSLNsVA", title = "Flip-through of sister decks" }
 ]
 
 [cards."major_arcana.prismatic_toad"]
@@ -26,3 +25,8 @@ number = "?"
 [app."land.arcana.decks"]
 swatch_source = "packager-owned-copy"
 card_list_source = "packager-owned-copy"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=qn9Ve_SvjgQ"
+posted_by = "creator"
+kind = "flip-through"
