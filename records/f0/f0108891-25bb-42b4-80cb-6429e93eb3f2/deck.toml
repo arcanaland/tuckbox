@@ -1,0 +1,35 @@
+[deck]
+schema_version = "2.0"
+name = "Light Seer's Tarot"
+identifier = "land.arcana.decks/deck/f0108891-25bb-42b4-80cb-6429e93eb3f2"
+license = "CC0-1.0"
+artist = "Chris-Anne"
+publisher = "Hay House"
+published_date = "2019-12-03"
+packager = "Adam Fidel <adam@arcana.land>"
+pips = "scenic"
+aspect_ratio = 0.5833
+card_size_mm = [70, 120]
+rights_status = "https://rightsstatements.org/vocab/InC/1.0/"
+redistribution = "none"
+derivation = "surrogate"
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
+links = [
+    { rel = "buy", url = "https://www.penguinrandomhouse.com/books/610806/light-seers-tarot-by-chris-anne/9781401958039/" },
+]
+
+[deck.product_ids]
+isbn = "9781401958039"
+
+[cards]
+"major_arcana.10" = { name = "The Wheel" }
+"major_arcana.13" = { name = "Death ∞ Rebirth" }
+
+[app."land.arcana.decks"]
+swatch_source = "none"
+card_list_source = "flip-through"
+
+[[app."land.arcana.decks".videos]]
+url = "https://www.youtube.com/watch?v=4whN68DOzmU"
+posted_by = "creator"
+kind = "flip-through"
